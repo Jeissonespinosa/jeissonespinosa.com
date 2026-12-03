@@ -1,25 +1,21 @@
 import type { ReactNode } from "react";
+import { cookies } from "next/headers";
 import { logoutAction } from "@/app/crm/actions";
-import CrmNav from "@/components/crm/CrmNav";
+import CrmSidebar from "@/components/crm/CrmSidebar";
+import { SIDEBAR_COOKIE } from "@/components/crm/sidebar-cookie";
 import { requireSession } from "@/lib/crm/auth";
 
 export default async function CrmAppLayout({ children }: { children: ReactNode }) {
   await requireSession();
+  // El estado del menú viaja en una cookie para que la página no "salte" al cargar.
+  const collapsed = (await cookies()).get(SIDEBAR_COOKIE)?.value === "1";
 
   return (
-    <div className="mx-auto w-full max-w-6xl px-4 pb-24 sm:px-6">
-      <header className="flex flex-wrap items-center justify-between gap-x-6 gap-y-3 py-5 print:hidden">
-        <span className="font-display text-xl font-semibold tracking-tight">Finanzas</span>
-        <form action={logoutAction} className="order-2 sm:order-3">
-          <button type="submit" className="crm-btn crm-btn-quiet">
-            Salir
-          </button>
-        </form>
-        <div className="order-3 w-full sm:order-2 sm:w-auto">
-          <CrmNav />
-        </div>
-      </header>
-      <main>{children}</main>
+    <div className="lg:flex">
+      <CrmSidebar initialCollapsed={collapsed} logoutAction={logoutAction} />
+      <main className="min-w-0 flex-1">
+        <div className="mx-auto w-full max-w-6xl px-4 pt-6 pb-24 sm:px-6 lg:px-10 lg:pt-10">{children}</div>
+      </main>
     </div>
   );
 }
