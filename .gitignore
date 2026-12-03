@@ -43,3 +43,9 @@ next-env.d.ts
 # capturas de referencia guardadas en la raíz del proyecto
 /*.png
 /*.jpg
+
+# plantilla de variables (sin secretos)
+!.env.example
+
+# credenciales locales (nunca al repo)
+CREDENCIALES.md

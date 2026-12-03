@@ -168,3 +168,110 @@ body::after {
     animation: none;
   }
 }
+
+/* ───────────── CRM de finanzas (/crm) ───────────── */
+.crm {
+  font-variant-numeric: tabular-nums;
+}
+.crm-card {
+  border: 1px solid var(--color-line);
+  border-radius: 1rem;
+  background: var(--color-bg-2);
+  padding: 1.25rem;
+}
+.crm-label {
+  display: block;
+  margin-bottom: 0.375rem;
+  font-size: 0.6875rem;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--color-muted);
+}
+.crm-input {
+  width: 100%;
+  min-height: 2.75rem;
+  border: 1px solid var(--color-line);
+  border-radius: 0.625rem;
+  background: var(--color-bg);
+  padding: 0.5rem 0.75rem;
+  color: var(--color-fg);
+  font-size: 0.9375rem;
+  transition: border-color 0.2s;
+}
+.crm-input:focus-visible {
+  outline: none;
+  border-color: var(--color-accent);
+}
+.crm-btn {
+  display: inline-flex;
+  min-height: 2.75rem;
+  align-items: center;
+  justify-content: center;
+  gap: 0.5rem;
+  border: 1px solid var(--color-fg);
+  border-radius: 999px;
+  background: var(--color-fg);
+  padding: 0.5rem 1.25rem;
+  color: var(--color-bg);
+  font-size: 0.875rem;
+  font-weight: 500;
+  cursor: pointer;
+  transition: background-color 0.2s, border-color 0.2s, color 0.2s;
+}
+.crm-btn:hover {
+  border-color: var(--color-accent);
+  background: var(--color-accent);
+}
+.crm-btn:disabled {
+  cursor: progress;
+  opacity: 0.6;
+}
+.crm-btn-quiet {
+  min-height: 2rem;
+  border-color: var(--color-line);
+  background: transparent;
+  padding: 0.25rem 0.75rem;
+  color: var(--color-muted);
+  font-size: 0.8125rem;
+}
+.crm-btn-quiet:hover {
+  border-color: var(--color-fg);
+  background: transparent;
+  color: var(--color-fg);
+}
+.crm-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 0.875rem;
+}
+.crm-table th {
+  padding: 0.5rem 0.75rem;
+  border-bottom: 1px solid var(--color-line);
+  color: var(--color-muted);
+  font-size: 0.6875rem;
+  font-weight: 500;
+  letter-spacing: 0.14em;
+  text-align: left;
+  text-transform: uppercase;
+  white-space: nowrap;
+}
+.crm-table td {
+  padding: 0.625rem 0.75rem;
+  border-bottom: 1px solid var(--color-line);
+  vertical-align: middle;
+}
+.crm-table tr:last-child td {
+  border-bottom: 0;
+}
+.crm-table .num {
+  text-align: right;
+  white-space: nowrap;
+}
+@media print {
+  body::after {
+    display: none;
+  }
+  body.crm {
+    background: #fff;
+  }
+}

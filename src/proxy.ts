@@ -1,12 +1,24 @@
 import { NextResponse, type NextRequest } from "next/server";
 import { defaultLocale, isLocale, locales } from "@/lib/i18n";
+import { SESSION_COOKIE, readSession } from "@/lib/crm/session";
 
 /**
- * Redirige "/" (y cualquier ruta sin prefijo de idioma) a /es o /en
- * según el idioma preferido del navegador.
+ * - /crm: privado. Sin sesión válida se redirige al login (las páginas y acciones
+ *   vuelven a verificar la sesión; esto solo evita servir la interfaz a extraños).
+ * - Resto: redirige "/" (y cualquier ruta sin prefijo de idioma) a /es o /en
+ *   según el idioma preferido del navegador.
  */
-export function proxy(request: NextRequest) {
+export async function proxy(request: NextRequest) {
   const { pathname } = request.nextUrl;
+
+  if (pathname === "/crm" || pathname.startsWith("/crm/")) {
+    const session = await readSession(request.cookies.get(SESSION_COOKIE)?.value);
+    const onLogin = pathname === "/crm/login";
+    if (!session && !onLogin) return NextResponse.redirect(new URL("/crm/login", request.url));
+    if (session && onLogin) return NextResponse.redirect(new URL("/crm", request.url));
+    return NextResponse.next();
+  }
+
   const first = pathname.split("/")[1] ?? "";
   if (isLocale(first)) return NextResponse.next();
 

@@ -1,0 +1,81 @@
+-- Esquema del CRM de finanzas. Idempotente: se puede ejecutar varias veces.
+-- Regla central: los montos SIEMPRE son positivos; el signo lo da el tipo de movimiento.
+
+create table if not exists accounts (
+  id              serial primary key,
+  name            text not null unique,
+  kind            text not null default 'banco' check (kind in ('efectivo', 'banco', 'billetera', 'inversion')),
+  currency        text not null default 'COP' check (currency in ('COP', 'USD')),
+  opening_balance numeric(14, 2) not null default 0,
+  archived        boolean not null default false,
+  created_at      timestamptz not null default now()
+);
+
+create table if not exists debts (
+  id              serial primary key,
+  name            text not null unique,
+  opening_balance numeric(14, 2) not null default 0,
+  rate_ea         numeric(5, 2) not null default 0,
+  min_payment     numeric(14, 2),
+  due_day         int check (due_day between 1 and 31),
+  notes           text,
+  archived        boolean not null default false,
+  created_at      timestamptz not null default now()
+);
+
+create table if not exists transactions (
+  id            serial primary key,
+  date          date not null,
+  type          text not null check (type in ('ingreso', 'gasto', 'transferencia', 'pago_deuda')),
+  amount        numeric(14, 2) not null check (amount > 0),
+  account_id    int references accounts (id),
+  to_account_id int references accounts (id),
+  to_amount     numeric(14, 2) check (to_amount > 0),
+  debt_id       int references debts (id),
+  category      text,
+  description   text,
+  source        text not null default 'web' check (source in ('web', 'whatsapp')),
+  created_at    timestamptz not null default now()
+);
+create index if not exists transactions_date_idx on transactions (date desc, id desc);
+
+create table if not exists invoices (
+  id           serial primary key,
+  number       int not null unique,
+  client_name  text not null,
+  client_doc   text,
+  client_email text,
+  concept      text not null,
+  amount       numeric(14, 2) not null check (amount > 0),
+  currency     text not null default 'COP' check (currency in ('COP', 'USD')),
+  issued_on    date not null,
+  due_on       date,
+  status       text not null default 'borrador' check (status in ('borrador', 'enviada', 'pagada')),
+  sent_at      timestamptz,
+  paid_at      timestamptz,
+  created_at   timestamptz not null default now()
+);
+
+create table if not exists settings (
+  key   text primary key,
+  value text not null
+);
+
+create table if not exists wa_messages (
+  id         serial primary key,
+  wa_id      text unique,
+  role       text not null check (role in ('user', 'assistant')),
+  content    text not null,
+  created_at timestamptz not null default now()
+);
+
+create table if not exists login_attempts (
+  id         serial primary key,
+  ip         text not null,
+  ok         boolean not null,
+  created_at timestamptz not null default now()
+);
+create index if not exists login_attempts_ip_idx on login_attempts (ip, created_at desc);
+
+insert into settings (key, value) values ('trm', '4000'), ('goal_usd', '100000')
+on conflict (key) do nothing;
