@@ -24,13 +24,13 @@ export default async function CobroPage({
   if (!invoice) notFound();
 
   const [settings, accounts] = await Promise.all([getSettings(), listAccounts()]);
-  const back = `/crm/cobros/${invoice.id}`;
+  const back = `/crm/finanzas/cobros/${invoice.id}`;
   const payable = accounts.filter((account) => account.currency === invoice.currency);
 
   return (
     <>
       <div className="mt-6 mb-6 flex flex-wrap items-center gap-3 print:hidden">
-        <Link href="/crm/cobros" className="crm-btn crm-btn-quiet">
+        <Link href="/crm/finanzas/cobros" className="crm-btn crm-btn-quiet">
           ← Cobros
         </Link>
         <PrintButton />

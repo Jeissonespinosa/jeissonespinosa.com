@@ -90,7 +90,7 @@ export async function logoutAction(): Promise<void> {
 /* ───────────── Movimientos ───────────── */
 
 export async function createTransactionAction(form: FormData): Promise<void> {
-  await mutate(backPath(form, "/crm/movimientos"), async () => {
+  await mutate(backPath(form, "/crm/finanzas/movimientos"), async () => {
     const type = text(form, "type") as TxType;
     // En un gasto el origen puede ser una cuenta ("a:3") o una deuda/tarjeta ("d:1").
     const [originKind, originId] = text(form, "origin").split(":");
@@ -112,7 +112,7 @@ export async function createTransactionAction(form: FormData): Promise<void> {
 }
 
 export async function deleteTransactionAction(form: FormData): Promise<void> {
-  await mutate(backPath(form, "/crm/movimientos"), async () => {
+  await mutate(backPath(form, "/crm/finanzas/movimientos"), async () => {
     const txId = id(form, "id");
     if (txId) await deleteTransaction(txId);
   });
@@ -121,7 +121,7 @@ export async function deleteTransactionAction(form: FormData): Promise<void> {
 /* ───────────── Cuentas y deudas ───────────── */
 
 export async function createAccountAction(form: FormData): Promise<void> {
-  await mutate("/crm/cuentas", async () => {
+  await mutate("/crm/finanzas/cuentas", async () => {
     const name = text(form, "name");
     if (!name) throw new UserError("La cuenta necesita un nombre.");
     const opening = text(form, "opening_balance");
@@ -135,7 +135,7 @@ export async function createAccountAction(form: FormData): Promise<void> {
 }
 
 export async function createDebtAction(form: FormData): Promise<void> {
-  await mutate("/crm/cuentas", async () => {
+  await mutate("/crm/finanzas/cuentas", async () => {
     const name = text(form, "name");
     if (!name) throw new UserError("La deuda necesita un nombre.");
     const minimum = text(form, "min_payment");
@@ -153,14 +153,14 @@ export async function createDebtAction(form: FormData): Promise<void> {
 }
 
 export async function archiveAccountAction(form: FormData): Promise<void> {
-  await mutate("/crm/cuentas", async () => {
+  await mutate("/crm/finanzas/cuentas", async () => {
     const accountId = id(form, "id");
     if (accountId) await archiveAccount(accountId);
   });
 }
 
 export async function archiveDebtAction(form: FormData): Promise<void> {
-  await mutate("/crm/cuentas", async () => {
+  await mutate("/crm/finanzas/cuentas", async () => {
     const debtId = id(form, "id");
     if (debtId) await archiveDebt(debtId);
   });
@@ -169,7 +169,7 @@ export async function archiveDebtAction(form: FormData): Promise<void> {
 /* ───────────── Cuentas de cobro ───────────── */
 
 export async function createInvoiceAction(form: FormData): Promise<void> {
-  await mutate("/crm/cobros", async () => {
+  await mutate("/crm/finanzas/cobros", async () => {
     await createInvoice({
       client_name: text(form, "client_name"),
       client_doc: text(form, "client_doc"),
@@ -184,7 +184,7 @@ export async function createInvoiceAction(form: FormData): Promise<void> {
 }
 
 export async function sendInvoiceAction(form: FormData): Promise<void> {
-  await mutate(backPath(form, "/crm/cobros"), async () => {
+  await mutate(backPath(form, "/crm/finanzas/cobros"), async () => {
     const invoice = await getInvoice(id(form, "id") ?? 0);
     if (!invoice) throw new UserError("Ese cobro no existe.");
     await sendCobro(invoice, await getSettings());
@@ -192,7 +192,7 @@ export async function sendInvoiceAction(form: FormData): Promise<void> {
 }
 
 export async function payInvoiceAction(form: FormData): Promise<void> {
-  await mutate(backPath(form, "/crm/cobros"), async () => {
+  await mutate(backPath(form, "/crm/finanzas/cobros"), async () => {
     const accountId = id(form, "account");
     if (!accountId) throw new UserError("Elige la cuenta donde entró el pago.");
     await payInvoice(id(form, "id") ?? 0, accountId, text(form, "date") || todayBogota());
@@ -200,7 +200,7 @@ export async function payInvoiceAction(form: FormData): Promise<void> {
 }
 
 export async function deleteInvoiceAction(form: FormData): Promise<void> {
-  await mutate("/crm/cobros", async () => {
+  await mutate("/crm/finanzas/cobros", async () => {
     const invoiceId = id(form, "id");
     if (invoiceId) await deleteInvoice(invoiceId);
   });
@@ -209,7 +209,7 @@ export async function deleteInvoiceAction(form: FormData): Promise<void> {
 /* ───────────── Ajustes ───────────── */
 
 export async function saveSettingsAction(form: FormData): Promise<void> {
-  await mutate("/crm/ajustes", async () => {
+  await mutate("/crm/finanzas/ajustes", async () => {
     const trm = Number(text(form, "trm").replace(",", "."));
     const goal = Number(text(form, "goal_usd"));
     if (!(trm > 0)) throw new UserError("La TRM debe ser un número mayor que cero.");
@@ -223,7 +223,7 @@ export async function saveSettingsAction(form: FormData): Promise<void> {
 
 /** Trae la TRM vigente publicada por la Superfinanciera (datos.gov.co). */
 export async function refreshTrmAction(): Promise<void> {
-  await mutate("/crm/ajustes", async () => {
+  await mutate("/crm/finanzas/ajustes", async () => {
     const response = await fetch(
       "https://www.datos.gov.co/resource/32sa-8pi3.json?$limit=1&$order=vigenciadesde%20DESC",
       { cache: "no-store" },

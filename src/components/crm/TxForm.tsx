@@ -42,7 +42,7 @@ export default function TxForm({
     return (
       <p className="text-muted text-sm">
         Para registrar movimientos primero crea al menos una cuenta en{" "}
-        <Link href="/crm/cuentas" className="text-fg underline underline-offset-4">
+        <Link href="/crm/finanzas/cuentas" className="text-fg underline underline-offset-4">
           Cuentas y deudas
         </Link>
         .

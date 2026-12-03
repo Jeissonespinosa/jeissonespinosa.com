@@ -27,33 +27,11 @@ function Icon({ children }: { children: ReactNode }) {
   );
 }
 
-// Para sumar una herramienta nueva al CRM basta con agregarla a esta lista.
+// Cada entrada es una categoría del panel; sus herramientas viven como pestañas dentro de su vista.
 const tools: Tool[] = [
   {
-    href: "/crm",
-    label: "Resumen",
-    icon: (
-      <Icon>
-        <rect x="3.5" y="3.5" width="7" height="8" rx="1.5" />
-        <rect x="13.5" y="3.5" width="7" height="5" rx="1.5" />
-        <rect x="13.5" y="12.5" width="7" height="8" rx="1.5" />
-        <rect x="3.5" y="15.5" width="7" height="5" rx="1.5" />
-      </Icon>
-    ),
-  },
-  {
-    href: "/crm/movimientos",
-    label: "Movimientos",
-    icon: (
-      <Icon>
-        <path d="M7 4v16m0 0-3.5-3.5M7 20l3.5-3.5" />
-        <path d="M17 20V4m0 0-3.5 3.5M17 4l3.5 3.5" />
-      </Icon>
-    ),
-  },
-  {
-    href: "/crm/cuentas",
-    label: "Cuentas y deudas",
+    href: "/crm/finanzas",
+    label: "Finanzas",
     icon: (
       <Icon>
         <rect x="3" y="6" width="18" height="13" rx="2.5" />
@@ -63,24 +41,23 @@ const tools: Tool[] = [
     ),
   },
   {
-    href: "/crm/cobros",
-    label: "Cobros",
+    href: "/crm/nutricion",
+    label: "Nutrición",
     icon: (
       <Icon>
-        <path d="M6.5 3.5h8l3.5 3.5v13.5h-11.5z" />
-        <path d="M14.5 3.5V7H18" />
-        <path d="M9.5 12h5M9.5 16h5" />
+        <path d="M12 8c-1.6-1.6-4-1.7-5.6-.3C4.6 9.3 4.6 12.4 6 15.200c1.2 2.4 2.9 4.3 4.4 4.3.6 0 1-.3 1.6-.3s1 .3 1.6.3c1.5 0 3.2-1.9 4.4-4.3 1.4-2.8 1.4-5.9-.4-7.500C16 6.3 13.6 6.4 12 8Z" />
+        <path d="M12 8c0-1.8.8-3.2 2.5-4" />
       </Icon>
     ),
   },
   {
-    href: "/crm/ajustes",
-    label: "Ajustes",
+    href: "/crm/linkedin",
+    label: "LinkedIn",
     icon: (
       <Icon>
-        <path d="M4 7h9M17 7h3M4 17h3M11 17h9" />
-        <circle cx="15" cy="7" r="2" />
-        <circle cx="9" cy="17" r="2" />
+        <rect x="3" y="7.5" width="18" height="12" rx="2.5" />
+        <path d="M9 7.500V6a1.5 1.5 0 0 1 1.5-1.500h3A1.5 1.5 0 0 1 15 6v1.5" />
+        <path d="M3 12.500c2.7 1.3 5.7 2 9 2s6.3-.7 9-2" />
       </Icon>
     ),
   },
@@ -123,7 +100,7 @@ export default function CrmSidebar({
             <path d="M4 7h16M4 12h16M4 17h16" />
           </Icon>
         </button>
-        <span className="font-display text-lg font-semibold tracking-tight">Finanzas</span>
+        <span className="font-display text-lg font-semibold tracking-tight">Panel</span>
       </header>
 
       {mobileOpen && (
@@ -141,7 +118,7 @@ export default function CrmSidebar({
         } ${collapsed ? "lg:w-[4.25rem]" : "lg:w-60"}`}
       >
         <div className={`flex h-16 items-center gap-2 px-3 ${collapsed ? "lg:justify-center" : "justify-between"}`}>
-          <span className={`pl-2 font-display text-xl font-semibold tracking-tight ${labelClass}`}>Finanzas</span>
+          <span className={`pl-2 font-display text-xl font-semibold tracking-tight ${labelClass}`}>Panel</span>
           <button
             type="button"
             onClick={toggleCollapsed}
@@ -168,9 +145,9 @@ export default function CrmSidebar({
           </button>
         </div>
 
-        <nav aria-label="Herramientas" className="flex flex-1 flex-col gap-1 overflow-y-auto px-3 py-2">
+        <nav aria-label="Categorías" className="flex flex-1 flex-col gap-1 overflow-y-auto px-3 py-2">
           {tools.map(({ href, label, icon }) => {
-            const active = href === "/crm" ? pathname === href : pathname.startsWith(href);
+            const active = pathname === href || pathname.startsWith(`${href}/`);
             return (
               <Link
                 key={href}

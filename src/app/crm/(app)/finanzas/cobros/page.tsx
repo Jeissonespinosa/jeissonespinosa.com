@@ -116,7 +116,7 @@ export default async function CobrosPage({ searchParams }: { searchParams: PageS
                     <td className={STATUS[invoice.status].className}>{STATUS[invoice.status].label}</td>
                     <td className="num font-medium">{money(invoice.amount, invoice.currency)}</td>
                     <td className="num">
-                      <Link href={`/crm/cobros/${invoice.id}`} className="crm-btn crm-btn-quiet">
+                      <Link href={`/crm/finanzas/cobros/${invoice.id}`} className="crm-btn crm-btn-quiet">
                         Abrir
                       </Link>
                     </td>

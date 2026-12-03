@@ -18,7 +18,7 @@ export default async function MovimientosPage({ searchParams }: { searchParams: 
   const params = await searchParams;
   const requested = firstParam(params.mes) ?? "";
   const month = /^\d{4}-(0[1-9]|1[0-2])$/.test(requested) ? requested : currentMonth();
-  const back = `/crm/movimientos?mes=${month}`;
+  const back = `/crm/finanzas/movimientos?mes=${month}`;
 
   const [accounts, debts, settings, transactions] = await Promise.all([
     listAccounts(),
@@ -33,7 +33,7 @@ export default async function MovimientosPage({ searchParams }: { searchParams: 
       <PageTitle title="Movimientos">
         <div className="flex items-center gap-2 text-sm">
           <Link
-            href={`/crm/movimientos?mes=${shiftMonth(month, -1)}`}
+            href={`/crm/finanzas/movimientos?mes=${shiftMonth(month, -1)}`}
             className="crm-btn crm-btn-quiet"
             aria-label="Mes anterior"
           >
@@ -41,7 +41,7 @@ export default async function MovimientosPage({ searchParams }: { searchParams: 
           </Link>
           <span className="min-w-36 text-center capitalize">{formatMonth(month)}</span>
           <Link
-            href={`/crm/movimientos?mes=${shiftMonth(month, 1)}`}
+            href={`/crm/finanzas/movimientos?mes=${shiftMonth(month, 1)}`}
             className="crm-btn crm-btn-quiet"
             aria-label="Mes siguiente"
           >
