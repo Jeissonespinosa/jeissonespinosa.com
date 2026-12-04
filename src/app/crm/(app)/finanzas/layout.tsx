@@ -5,7 +5,7 @@ import SectionTabs from "@/components/crm/SectionTabs";
 export const metadata: Metadata = { title: { default: "Finanzas", template: "%s · Finanzas" } };
 
 const tabs = [
-  { href: "/crm/finanzas", label: "Resumen" },
+  { href: "/crm/finanzas", label: "Resumen", exact: true },
   { href: "/crm/finanzas/movimientos", label: "Movimientos" },
   { href: "/crm/finanzas/cuentas", label: "Cuentas y deudas" },
   { href: "/crm/finanzas/cobros", label: "Cobros" },

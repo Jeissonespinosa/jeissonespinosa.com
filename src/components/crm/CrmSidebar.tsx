@@ -51,13 +51,13 @@ const tools: Tool[] = [
     ),
   },
   {
-    href: "/crm/linkedin",
-    label: "LinkedIn",
+    href: "/crm/marca-personal",
+    label: "Marca personal",
     icon: (
       <Icon>
-        <rect x="3" y="7.5" width="18" height="12" rx="2.5" />
-        <path d="M9 7.500V6a1.5 1.5 0 0 1 1.5-1.500h3A1.5 1.5 0 0 1 15 6v1.5" />
-        <path d="M3 12.500c2.7 1.3 5.7 2 9 2s6.3-.7 9-2" />
+        <circle cx="12" cy="9" r="3.5" />
+        <path d="M5.5 19.5c.8-3 3.4-4.5 6.5-4.5s5.700 1.5 6.5 4.5" />
+        <path d="M18.5 4.5v3M17 6h3" />
       </Icon>
     ),
   },

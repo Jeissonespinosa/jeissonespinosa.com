@@ -3,17 +3,16 @@
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 
-type Tab = { href: string; label: string };
+type Tab = { href: string; label: string; exact?: boolean };
 
-/** Pestañas de las herramientas de una categoría. La primera pestaña es la portada de la categoría. */
+/** Pestañas de las herramientas de una categoría. `exact` marca la portada, que no debe activarse en sus subrutas. */
 export default function SectionTabs({ label, tabs }: { label: string; tabs: Tab[] }) {
   const pathname = usePathname();
-  const home = tabs[0]?.href;
 
   return (
     <nav aria-label={label} className="-mx-1 mb-8 flex gap-1 overflow-x-auto border-b border-line px-1 print:hidden">
-      {tabs.map(({ href, label: text }) => {
-        const active = href === home ? pathname === href : pathname.startsWith(href);
+      {tabs.map(({ href, label: text, exact }) => {
+        const active = pathname === href || (!exact && pathname.startsWith(`${href}/`));
         return (
           <Link
             key={href}
