@@ -25,6 +25,10 @@ type Project = {
   description?: string;
   /** Lo que se construyó para el cliente; aparece al pasar el mouse sobre el proyecto. */
   highlights: string[];
+  /** Herramientas usadas en el proyecto. */
+  stack: string[];
+  /** Captura secundaria (p. ej. el CRM) que flota sobre la vista previa. */
+  detail?: { image: string; alt: string };
   href: string;
   domain: string;
   image: string;
@@ -100,26 +104,32 @@ const projectBase = {
     href: "https://thespanishstorychannel.com/",
     domain: "thespanishstorychannel.com",
     image: "/projects/thespanishstorychannel.jpg",
+    stack: ["Vercel", "n8n", "Supabase", "fal.ai", "ElevenLabs", "Suno", "Hostinger", "Claude Code"],
   },
   tropicert: {
     href: "https://www.tropicert.com/",
     domain: "tropicert.com",
     image: "/projects/tropicert.jpg",
+    stack: ["Vercel", "n8n", "Supabase", "Claude Code"],
+    detail: { image: "/projects/tropicert-crm.jpg", alt: "TropiCert CRM" },
   },
   cdaSumapaz: {
     href: "https://cdasumapaz.com/",
     domain: "cdasumapaz.com",
     image: "/projects/cda-sumapaz.jpg",
+    stack: ["Vercel", "Google APIs", "Claude Code"],
   },
   lawwork: {
     href: "https://lawwork.co/",
     domain: "lawwork.co",
     image: "/projects/lawwork.jpg",
+    stack: ["Vercel", "n8n", "Supabase", "Claude Code"],
   },
   passGallery: {
     href: "https://passgallery.com/",
     domain: "passgallery.com",
     image: "/projects/passgallery.jpg",
+    stack: ["Webflow", "n8n", "AWS", "Claude Code"],
   },
 };
 
@@ -127,7 +137,7 @@ const projectBase = {
 /* ESPAÑOL                                                             */
 /* ------------------------------------------------------------------ */
 const es: Content = {
-  role: "AI Builder · Agentes, automatización y software a medida",
+  role: "Forward Deployed Engineer · Agentes de IA",
   intro:
     "Me integro con los equipos, convierto problemas de negocio ambiguos en agentes de IA, integraciones y software a medida, y los llevo a producción.",
   availability: "Abierto a roles de Forward Deployed Engineer",
@@ -231,10 +241,13 @@ const es: Content = {
       ...projectBase.passGallery,
       title: "Pass Gallery",
       category: "Sitio web · Webflow",
+      description:
+        "Plataforma de galerías para fotógrafos. Un agente de IA lee las conversaciones con clientes y evalúa cada atención de soporte; el equipo recibe ese feedback en un dashboard. Además, captación de leads y páginas para campañas.",
       highlights: [
-        "Automatización de procesos",
-        "Generación automática de leads",
-        "Soporte al cliente automatizado",
+        "Dashboard de feedback para el equipo de soporte",
+        "Agente de IA que evalúa las conversaciones de soporte",
+        "Lead auditor: búsqueda de leads en Instagram",
+        "Páginas de campaña para captar datos y vender",
       ],
     },
     {
@@ -242,13 +255,32 @@ const es: Content = {
       title: "TropiCert",
       category: "Plataforma · Next.js",
       description:
-        "Organismo de certificación agropecuaria. Sitio corporativo con portal de operadores, documentos y solicitud de certificación en línea.",
+        "Organismo de certificación agropecuaria. Sitio corporativo rediseñado y un CRM a medida que sigue cada expediente de certificación, con el onboarding, los recordatorios y la revisión de documentos automatizados.",
       highlights: [
+        "Rediseño y creación del sitio web",
         "CRM a medida",
         "Onboarding de clientes automatizado",
         "Recordatorios automáticos por correo",
         "Revisión automática de documentos",
         "Edición de video automatizada para YouTube",
+      ],
+    },
+    {
+      ...projectBase.spanishStory,
+      title: "The Spanish Story Channel",
+      category: "Canal de YouTube · Next.js",
+      description:
+        "Canal para aprender español con historias cortas nivel A1, automatizado de punta a punta: desde escribir la historia hasta publicarla y medir cómo le va, sin trabajo manual.",
+      highlights: [
+        "Escritura de historias automatizada",
+        "Creación de imágenes automatizada",
+        "Creación de videos automatizada",
+        "Voz y música automatizadas",
+        "Subtítulos automatizados",
+        "Creación de Shorts automatizada",
+        "Subida a YouTube automatizada",
+        "Configuración de YouTube Studio automatizada",
+        "Análisis de métricas automatizado",
       ],
     },
     {
@@ -262,24 +294,6 @@ const es: Content = {
         "Creación automática de blogs",
         "Agendamiento automatizado",
         "Onboarding automatizado",
-      ],
-    },
-    {
-      ...projectBase.spanishStory,
-      title: "The Spanish Story Channel",
-      category: "Sitio web · Next.js",
-      description:
-        "Plataforma para aprender español con historias cortas nivel A1: videos, guías de estudio descargables y un juego interactivo.",
-      highlights: [
-        "Generación de historias",
-        "Creación de imágenes",
-        "Creación de videos",
-        "Textos y subtítulos",
-        "Subida automática a YouTube",
-        "Creación de Shorts",
-        "Títulos, descripciones y etiquetas",
-        "Configuración de YouTube Studio",
-        "Análisis de métricas",
       ],
     },
     {
@@ -376,7 +390,7 @@ const es: Content = {
 /* ENGLISH                                                             */
 /* ------------------------------------------------------------------ */
 const en: Content = {
-  role: "AI Builder · Agents, Automation & Custom Software",
+  role: "Forward Deployed Engineer · AI Agents",
   intro:
     "I embed with teams, turn ambiguous business problems into AI agents, integrations and custom software, and ship them to production.",
   availability: "Open to Forward Deployed Engineer roles",
@@ -479,10 +493,13 @@ const en: Content = {
       ...projectBase.passGallery,
       title: "Pass Gallery",
       category: "Website · Webflow",
+      description:
+        "Gallery platform for photographers. An AI agent reads customer conversations and scores every support reply, and the team gets that feedback in a dashboard. Plus lead sourcing and landing pages for live campaigns.",
       highlights: [
-        "Process automation",
-        "Automated lead generation",
-        "Automated customer support",
+        "Feedback dashboard for the support team",
+        "AI agent that evaluates support conversations",
+        "Lead auditor: Instagram lead sourcing",
+        "Campaign pages for lead capture and sales",
       ],
     },
     {
@@ -490,13 +507,32 @@ const en: Content = {
       title: "TropiCert",
       category: "Platform · Next.js",
       description:
-        "Agricultural certification body. Corporate site with an operators portal, document center and online certification requests.",
+        "Agricultural certification body. A redesigned corporate site and a custom CRM that tracks every certification file, with onboarding, reminders and document review automated.",
       highlights: [
+        "Website redesign and build",
         "Custom CRM",
         "Automated client onboarding",
         "Automated email reminders",
         "Automated document review",
         "Automated video editing for YouTube",
+      ],
+    },
+    {
+      ...projectBase.spanishStory,
+      title: "The Spanish Story Channel",
+      category: "YouTube channel · Next.js",
+      description:
+        "A channel that teaches Spanish through short A1-level stories, automated end to end: from writing the story to publishing it and measuring how it performs, with no manual work.",
+      highlights: [
+        "Automated story writing",
+        "Automated image creation",
+        "Automated video creation",
+        "Automated voiceover and music",
+        "Automated subtitles",
+        "Automated Shorts creation",
+        "Automated YouTube uploads",
+        "Automated YouTube Studio setup",
+        "Automated metrics analysis",
       ],
     },
     {
@@ -510,24 +546,6 @@ const en: Content = {
         "Automated blog creation",
         "Automated appointment scheduling",
         "Automated onboarding",
-      ],
-    },
-    {
-      ...projectBase.spanishStory,
-      title: "The Spanish Story Channel",
-      category: "Website · Next.js",
-      description:
-        "A platform to learn Spanish through short A1-level stories: videos, downloadable study guides and an interactive game.",
-      highlights: [
-        "Story generation",
-        "Image creation",
-        "Video creation",
-        "On-screen text and captions",
-        "Automated YouTube uploads",
-        "Shorts creation",
-        "Titles, descriptions and tags",
-        "YouTube Studio setup",
-        "Metrics analysis",
       ],
     },
     {

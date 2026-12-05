@@ -57,6 +57,18 @@ export default function Work({ site }: { site: Site }) {
                     priority={i < 2}
                   />
                 </div>
+                {p.detail && (
+                  <div className="absolute bottom-4 right-4 w-[46%] overflow-hidden rounded-lg border border-black/10 shadow-[0_18px_50px_-12px_rgba(0,0,0,0.55)] transition-transform duration-700 ease-out-expo group-hover:scale-95 md:bottom-5 md:right-5">
+                    <Image
+                      src={p.detail.image}
+                      alt={p.detail.alt}
+                      width={1680}
+                      height={947}
+                      sizes="(min-width: 768px) 23vw, 46vw"
+                      className="block h-auto w-full"
+                    />
+                  </div>
+                )}
                 {/* Al pasar el mouse: lo que se construyó para el cliente */}
                 <div className="absolute inset-0 flex flex-col justify-end bg-bg/85 p-5 opacity-0 backdrop-blur-sm transition-opacity duration-500 group-hover:opacity-100 group-focus-visible:opacity-100 md:p-7">
                   <span className="text-xs uppercase tracking-[0.18em] text-accent">
@@ -97,6 +109,7 @@ export default function Work({ site }: { site: Site }) {
               {p.description && (
                 <p className="mt-4 max-w-md text-sm leading-relaxed text-muted">{p.description}</p>
               )}
+              <p className="mt-4 text-xs tracking-[0.04em] text-fg/60">{p.stack.join(" · ")}</p>
               {/* En pantallas táctiles no hay hover: se muestran como etiquetas */}
               <ul className="mt-4 hidden flex-wrap gap-2 [@media(hover:none)]:flex">
                 {p.highlights.map((item) => (

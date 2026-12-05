@@ -132,6 +132,15 @@ body::after {
   transform-origin: left;
 }
 
+/* Letras que se alejan del cursor (ver components/TextRepel.tsx) */
+.rw {
+  display: inline-block;
+  white-space: nowrap;
+}
+.rc {
+  display: inline-block;
+}
+
 /* Section label */
 .section-label {
   display: inline-flex;

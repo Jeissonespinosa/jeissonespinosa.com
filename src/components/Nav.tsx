@@ -1,7 +1,6 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
-import Link from "next/link";
 import type { Site } from "@/content/site";
 import { gsap, useGSAP } from "@/lib/gsap";
 import { getLenis, scrollToTarget } from "@/lib/lenis";
@@ -75,14 +74,16 @@ export default function Nav({ site }: { site: Site }) {
   };
 
   const langSwitch = (
-    <Link
+    // Recarga completa a propósito: TextRepel reescribe el texto del DOM y una
+    // navegación del lado del cliente dejaría textos del idioma anterior.
+    <a
       href={`/${otherLocale}`}
       hrefLang={otherLocale}
       className="link-underline text-xs font-semibold uppercase tracking-[0.18em]"
       aria-label={otherLocale === "en" ? "Switch to English" : "Cambiar a español"}
     >
       {site.ui.switchLang}
-    </Link>
+    </a>
   );
 
   return (

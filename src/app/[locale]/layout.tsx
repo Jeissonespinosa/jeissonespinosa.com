@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import type { ReactNode } from "react";
 import localFont from "next/font/local";
+import { Analytics } from "@vercel/analytics/next";
 import { notFound } from "next/navigation";
 import "../globals.css";
 import { getSite } from "@/content/site";
@@ -9,6 +10,7 @@ import SmoothScroll from "@/components/SmoothScroll";
 import Cursor from "@/components/Cursor";
 import Preloader from "@/components/Preloader";
 import ScrollReveal from "@/components/ScrollReveal";
+import TextRepel from "@/components/TextRepel";
 
 const generalSans = localFont({
   src: [
@@ -85,7 +87,9 @@ export default async function RootLayout({
         <SmoothScroll />
         <ScrollReveal />
         <Cursor />
+        <TextRepel />
         {children}
+        <Analytics />
       </body>
     </html>
   );

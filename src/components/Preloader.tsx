@@ -55,6 +55,7 @@ export default function Preloader({ site }: { site: Site }) {
       ref={root}
       className="fixed inset-0 z-[10000] flex flex-col justify-between bg-bg px-6 py-6 md:px-10"
       aria-hidden
+      data-no-repel
     >
       <div className="flex items-center justify-between text-xs uppercase tracking-[0.2em] text-muted">
         <span>{site.role}</span>
