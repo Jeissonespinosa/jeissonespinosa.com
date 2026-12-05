@@ -58,7 +58,7 @@ export default function Work({ site }: { site: Site }) {
                   />
                 </div>
                 {p.detail && (
-                  <div className="absolute bottom-4 right-4 w-[46%] overflow-hidden rounded-lg border border-black/10 shadow-[0_18px_50px_-12px_rgba(0,0,0,0.55)] transition-transform duration-700 ease-out-expo group-hover:scale-95 md:bottom-5 md:right-5">
+                  <div className="absolute bottom-4 right-4 w-[46%] overflow-hidden rounded-lg border border-fg/15 shadow-[0_18px_50px_-12px_rgba(0,0,0,0.55)] transition-transform duration-700 ease-out-expo group-hover:scale-95 md:bottom-5 md:right-5">
                     <Image
                       src={p.detail.image}
                       alt={p.detail.alt}

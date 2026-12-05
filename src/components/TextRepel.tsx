@@ -5,7 +5,10 @@ import { gsap } from "@/lib/gsap";
 import { onLoaded } from "@/lib/loaded";
 
 const RADIUS = 80; // px desde el borde de una letra en los que reacciona al cursor
-const SKIP = "[data-no-repel],[data-repel],script,style,noscript,svg,textarea,input,select";
+// Sin efecto: enlaces y botones (deben ser fáciles de clicar) y títulos
+const SKIP =
+  "a,button,h1,h2,h3,[data-no-repel],[data-repel],script,style,noscript,svg,textarea,input,select";
+const MAX_FONT_SIZE = 48; // px; el texto más grande que esto (marquesina, cifras) tampoco se mueve
 
 type Char = {
   node: HTMLElement;
@@ -16,7 +19,8 @@ type Char = {
 type Group = { el: HTMLElement; chars: Char[]; push: number; active: boolean };
 
 /**
- * Hace que las letras de TODO el texto del sitio se alejen del cursor.
+ * Hace que las letras del texto del sitio se alejen del cursor (párrafos,
+ * etiquetas y textos pequeños; no enlaces, botones ni títulos).
  *
  * Tras el preloader parte cada nodo de texto en palabras y letras (spans) y,
  * al mover el mouse, empuja las letras cercanas. Solo se activa con mouse
@@ -49,6 +53,9 @@ function splitText(root: HTMLElement) {
       if (!node.nodeValue?.trim()) return NodeFilter.FILTER_REJECT;
       const parent = node.parentElement;
       if (!parent || parent.closest(SKIP)) return NodeFilter.FILTER_REJECT;
+      if (parseFloat(getComputedStyle(parent).fontSize) >= MAX_FONT_SIZE) {
+        return NodeFilter.FILTER_REJECT;
+      }
       return NodeFilter.FILTER_ACCEPT;
     },
   });
@@ -104,8 +111,7 @@ function start() {
     groups.set(el, {
       el,
       chars: Array.from(el.querySelectorAll<HTMLElement>(".rc"), (node) => ({ node, moved: false })),
-      // Las letras grandes se desplazan un poco más para que el efecto se note igual
-      push: Math.min(32, Math.max(16, size * 0.35)),
+      push: Math.min(22, Math.max(16, size * 0.35)),
       active: false,
     });
     io.observe(el);

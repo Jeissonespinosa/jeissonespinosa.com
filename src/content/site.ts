@@ -12,7 +12,7 @@ export const common = {
   lastName: "Espinosa",
   name: "Jeisson Espinosa",
   email: "jeissonespinosar@gmail.com",
-  url: "https://jeissonespinosa.com",
+  url: "https://www.jeissonespinosa.com",
   socials: [
     { label: "LinkedIn", href: "https://www.linkedin.com/in/jeissonespinosaproduct/" },
     { label: "GitHub", href: "https://github.com/Jeissonespinosa" },
@@ -110,6 +110,7 @@ const projectBase = {
     domain: "thespanishstorychannel.com",
     image: "/projects/thespanishstorychannel.jpg",
     stack: ["Vercel", "n8n", "Supabase", "fal.ai", "ElevenLabs", "Suno", "Hostinger", "Claude Code"],
+    detail: { image: "/projects/spanishstory-studio.jpg", alt: "The Spanish Story Channel on YouTube Studio" },
   },
   tropicert: {
     href: "https://www.tropicert.com/",
@@ -129,12 +130,14 @@ const projectBase = {
     domain: "lawwork.co",
     image: "/projects/lawwork.jpg",
     stack: ["Vercel", "n8n", "Supabase", "Claude Code"],
+    detail: { image: "/projects/lawwork-contracts.jpg", alt: "LawWork contract generator" },
   },
   passGallery: {
     href: "https://passgallery.com/",
     domain: "passgallery.com",
     image: "/projects/passgallery.jpg",
     stack: ["Webflow", "n8n", "AWS", "Claude Code"],
+    detail: { image: "/projects/passgallery-dashboard.jpg", alt: "Pass Gallery support quality dashboard" },
   },
 };
 
