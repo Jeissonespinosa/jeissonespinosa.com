@@ -314,7 +314,7 @@ const es: Content = {
     {
       role: "Business Automation Specialist IA",
       company: "Pass Gallery",
-      period: "Mar 2026 – Sep 2026",
+      period: "Mar 2026 – Oct 2026",
       location: "Orlando, Florida · Remoto",
       description:
         "Lidero la transformación hacia la eficiencia operativa diseñando y desplegando ecosistemas de automatización: elimino tareas repetitivas y potencio la adquisición de leads.",
@@ -566,7 +566,7 @@ const en: Content = {
     {
       role: "Business Automation Specialist AI",
       company: "Pass Gallery",
-      period: "Mar 2026 – Sep 2026",
+      period: "Mar 2026 – Oct 2026",
       location: "Orlando, Florida · Remote",
       description:
         "I lead the shift toward operational efficiency by designing and deploying automation ecosystems: removing repetitive tasks and boosting lead acquisition.",
