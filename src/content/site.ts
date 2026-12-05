@@ -86,6 +86,11 @@ export interface Content {
     description: string;
     tags: string[];
   }[];
+  /** Actividades fuera del trabajo (trading, deporte); van al final de la experiencia. */
+  other: {
+    label: string;
+    items: { title: string; meta: string; description: string }[];
+  };
   contact: {
     label: string;
     title: [string, string];
@@ -187,7 +192,7 @@ const es: Content = {
       label: "Trayectoria",
       title: ["Mi", "experiencia"],
       aside:
-        "Automatización con IA, desarrollo full-stack, producto, datos y cerca de 8 años en los mercados financieros.",
+        "Automatización con IA, desarrollo full-stack, producto y datos.",
     },
   },
   services: [
@@ -330,15 +335,6 @@ const es: Content = {
       tags: ["Webflow", "Diseño web", "Marketing"],
     },
     {
-      role: "Trader independiente",
-      company: "Mercados financieros",
-      period: "2018 – Actualidad",
-      location: "Remoto",
-      description:
-        "Cerca de 8 años operando en mercados financieros con análisis técnico, gestión de riesgo y estrategias definidas. Disciplina y decisiones basadas en datos.",
-      tags: ["Análisis técnico", "Gestión de riesgo", "Futuros"],
-    },
-    {
       role: "Lead Developer",
       company: "Felix Media",
       period: "Ago 2023 – Jul 2024",
@@ -375,6 +371,22 @@ const es: Content = {
       tags: ["A/B testing", "Google Data Studio", "Sprints"],
     },
   ],
+  other: {
+    label: "Otras actividades",
+    items: [
+      {
+        title: "Trader de futuros",
+        meta: "Nasdaq · Oro · Desde 2018",
+        description:
+          "Opero futuros del Nasdaq y del oro con estrategias definidas y gestión de riesgo estricta. He sido fondeado cuatro veces por firmas de trading: dos cuentas de 100.000 USD, una de 50.000 USD y una de 9.000 USD.",
+      },
+      {
+        title: "Tenis de mesa",
+        meta: "Bogotá · Jugador de competencia",
+        description: "Puesto 60 en el ranking de jugadores de tenis de mesa de Bogotá (marzo de 2023).",
+      },
+    ],
+  },
   contact: {
     label: "Contacto",
     title: ["Hablemos", "de lo que sigue"],
@@ -439,7 +451,7 @@ const en: Content = {
       label: "Career",
       title: ["My", "experience"],
       aside:
-        "AI automation, full-stack development, product, data and about 8 years in the financial markets.",
+        "AI automation, full-stack development, product and data.",
     },
   },
   services: [
@@ -582,15 +594,6 @@ const en: Content = {
       tags: ["Webflow", "Web design", "Marketing"],
     },
     {
-      role: "Independent Trader",
-      company: "Financial markets",
-      period: "2018 – Present",
-      location: "Remote",
-      description:
-        "About 8 years trading financial markets with technical analysis, risk management and defined strategies. Discipline and data-driven decisions.",
-      tags: ["Technical analysis", "Risk management", "Futures"],
-    },
-    {
       role: "Lead Developer",
       company: "Felix Media",
       period: "Aug 2023 – Jul 2024",
@@ -627,6 +630,22 @@ const en: Content = {
       tags: ["A/B testing", "Google Data Studio", "Sprints"],
     },
   ],
+  other: {
+    label: "Other activities",
+    items: [
+      {
+        title: "Futures trader",
+        meta: "Nasdaq · Gold · Since 2018",
+        description:
+          "I trade Nasdaq and gold futures with defined strategies and strict risk management. Funded four times by proprietary trading firms: two $100,000 accounts, one $50,000 and one $9,000.",
+      },
+      {
+        title: "Table tennis",
+        meta: "Bogotá · Competitive player",
+        description: "Ranked #60 among table tennis players in Bogotá (March 2023).",
+      },
+    ],
+  },
   contact: {
     label: "Contact",
     title: ["Let's talk", "about what's next"],

@@ -45,6 +45,26 @@ export default function Experience({ site }: { site: Site }) {
           </li>
         ))}
       </ul>
+
+      {/* Fuera del trabajo */}
+      <div className="mt-20 md:mt-28">
+        <span className="section-label" data-reveal>
+          {site.other.label}
+        </span>
+        <ul className="mt-8 grid gap-x-8 gap-y-10 md:grid-cols-2">
+          {site.other.items.map((item) => (
+            <li key={item.title} className="group border-t border-line pt-6" data-reveal>
+              <span className="text-xs uppercase tracking-[0.18em] text-muted">{item.meta}</span>
+              <h3 className="mt-3 text-xl font-medium transition-colors duration-500 group-hover:text-accent md:text-2xl">
+                {item.title}
+              </h3>
+              <p className="mt-3 max-w-lg text-sm leading-relaxed text-muted md:text-base">
+                {item.description}
+              </p>
+            </li>
+          ))}
+        </ul>
+      </div>
     </section>
   );
 }
