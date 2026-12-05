@@ -9,7 +9,7 @@ import { renderCobroHtml } from "@/lib/crm/cobro";
 import { getInvoice, getSettings, listAccounts } from "@/lib/crm/data";
 import { todayBogota } from "@/lib/crm/format";
 
-export const metadata: Metadata = { title: "Cuenta de cobro" };
+export const metadata: Metadata = { title: "Invoice" };
 
 export default async function CobroPage({
   params,
@@ -31,7 +31,7 @@ export default async function CobroPage({
     <>
       <div className="mt-6 mb-6 flex flex-wrap items-center gap-3 print:hidden">
         <Link href="/crm/finanzas/cobros" className="crm-btn crm-btn-quiet">
-          ← Cobros
+          ← Invoices
         </Link>
         <PrintButton />
         {invoice.status !== "pagada" && (
@@ -39,7 +39,7 @@ export default async function CobroPage({
             <input type="hidden" name="id" value={invoice.id} />
             <input type="hidden" name="back" value={back} />
             <button type="submit" className="crm-btn" disabled={!invoice.client_email}>
-              {invoice.status === "enviada" ? "Reenviar por correo" : "Enviar por correo"}
+              {invoice.status === "enviada" ? "Resend by email" : "Send by email"}
             </button>
           </form>
         )}
@@ -47,7 +47,7 @@ export default async function CobroPage({
           <form action={deleteInvoiceAction}>
             <input type="hidden" name="id" value={invoice.id} />
             <button type="submit" className="crm-btn crm-btn-quiet">
-              Eliminar borrador
+              Delete draft
             </button>
           </form>
         )}
@@ -56,13 +56,13 @@ export default async function CobroPage({
       <div className="print:hidden">
         <ErrorNotice message={firstParam(query.e)} />
         <p className="text-muted mb-6 text-sm">
-          {invoice.status === "pagada" && "Pagada: el ingreso ya está en tus movimientos."}
-          {invoice.status === "enviada" && `Enviada a ${invoice.client_email}.`}
+          {invoice.status === "pagada" && "Paid: the income is already in your transactions."}
+          {invoice.status === "enviada" && `Sent to ${invoice.client_email}.`}
           {invoice.status === "borrador" &&
             (invoice.client_email
-              ? `Borrador. Al enviarla llega a ${invoice.client_email}.`
-              : "Borrador sin correo del cliente: puedes imprimirla o guardarla como PDF.")}
-          {!settings.issuer_name && " Faltan tus datos de emisor: complétalos en Ajustes."}
+              ? `Draft. Sending it will email it to ${invoice.client_email}.`
+              : "Draft with no client email: you can print it or save it as a PDF.")}
+          {!settings.issuer_name && " Your issuer details are missing: fill them in under Settings."}
         </p>
       </div>
 
@@ -81,7 +81,7 @@ export default async function CobroPage({
           <input type="hidden" name="back" value={back} />
           <div>
             <label htmlFor="pay-account" className="crm-label">
-              El pago entró a
+              Payment went into
             </label>
             <select id="pay-account" name="account" className="crm-input" required>
               {payable.map((account) => (
@@ -93,16 +93,16 @@ export default async function CobroPage({
           </div>
           <div>
             <label htmlFor="pay-date" className="crm-label">
-              Fecha del pago
+              Payment date
             </label>
             <input id="pay-date" name="date" type="date" className="crm-input" defaultValue={todayBogota()} required />
           </div>
           <button type="submit" className="crm-btn" disabled={payable.length === 0}>
-            Marcar pagada y registrar ingreso
+            Mark as paid and record income
           </button>
           {payable.length === 0 && (
             <p className="text-muted text-sm sm:col-span-3">
-              No tienes una cuenta en {invoice.currency}. Créala en Cuentas y deudas para registrar este pago.
+              You don&apos;t have an account in {invoice.currency}. Create one in Accounts and debts to record this payment.
             </p>
           )}
         </form>

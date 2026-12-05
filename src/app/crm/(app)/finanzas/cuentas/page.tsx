@@ -10,9 +10,9 @@ import { requireSession } from "@/lib/crm/auth";
 import { listAccounts, listDebts } from "@/lib/crm/data";
 import { money, percent } from "@/lib/crm/format";
 
-export const metadata: Metadata = { title: "Cuentas y deudas" };
+export const metadata: Metadata = { title: "Accounts and debts" };
 
-const KIND_LABEL = { efectivo: "Efectivo", banco: "Banco", billetera: "Billetera", inversion: "Inversión" };
+const KIND_LABEL = { efectivo: "Cash", banco: "Bank", billetera: "Digital wallet", inversion: "Investment" };
 
 export default async function CuentasPage({ searchParams }: { searchParams: PageSearchParams }) {
   await requireSession();
@@ -20,27 +20,27 @@ export default async function CuentasPage({ searchParams }: { searchParams: Page
 
   return (
     <>
-      <PageTitle title="Cuentas y deudas" />
+      <PageTitle title="Accounts and debts" />
       <ErrorNotice message={firstParam(params.e)} />
 
       <section className="mb-12">
-        <SectionTitle>Cuentas</SectionTitle>
+        <SectionTitle>Accounts</SectionTitle>
         <div className="crm-card mb-4 overflow-x-auto">
           {accounts.length === 0 ? (
             <p className="text-muted text-sm">
-              Crea una cuenta por cada lugar donde tienes plata (Nequi, efectivo, banco) con el saldo de hoy. Desde
-              ahí el saldo se calcula solo con los movimientos.
+              Create an account for each place you keep money (Nequi, cash, bank) with today&apos;s balance. From then
+              on, the balance is calculated automatically from your transactions.
             </p>
           ) : (
             <table className="crm-table">
               <thead>
                 <tr>
-                  <th>Cuenta</th>
-                  <th>Tipo</th>
-                  <th className="num">Saldo inicial</th>
-                  <th className="num">Saldo actual</th>
+                  <th>Account</th>
+                  <th>Type</th>
+                  <th className="num">Opening balance</th>
+                  <th className="num">Current balance</th>
                   <th>
-                    <span className="sr-only">Acciones</span>
+                    <span className="sr-only">Actions</span>
                   </th>
                 </tr>
               </thead>
@@ -56,8 +56,8 @@ export default async function CuentasPage({ searchParams }: { searchParams: Page
                     <td className="num">
                       <form action={archiveAccountAction}>
                         <input type="hidden" name="id" value={account.id} />
-                        <button type="submit" className="crm-btn crm-btn-quiet" aria-label={`Archivar ${account.name}`}>
-                          Archivar
+                        <button type="submit" className="crm-btn crm-btn-quiet" aria-label={`Archive ${account.name}`}>
+                          Archive
                         </button>
                       </form>
                     </td>
@@ -71,13 +71,13 @@ export default async function CuentasPage({ searchParams }: { searchParams: Page
         <form action={createAccountAction} className="crm-card grid gap-4 sm:grid-cols-2 lg:grid-cols-5 lg:items-end">
           <div>
             <label htmlFor="account-name" className="crm-label">
-              Nueva cuenta
+              New account
             </label>
             <input id="account-name" name="name" className="crm-input" placeholder="Nequi" autoComplete="off" required />
           </div>
           <div>
             <label htmlFor="account-kind" className="crm-label">
-              Tipo
+              Type
             </label>
             <select id="account-kind" name="kind" className="crm-input" defaultValue="billetera">
               {Object.entries(KIND_LABEL).map(([value, label]) => (
@@ -89,7 +89,7 @@ export default async function CuentasPage({ searchParams }: { searchParams: Page
           </div>
           <div>
             <label htmlFor="account-currency" className="crm-label">
-              Moneda
+              Currency
             </label>
             <select id="account-currency" name="currency" className="crm-input">
               <option>COP</option>
@@ -98,7 +98,7 @@ export default async function CuentasPage({ searchParams }: { searchParams: Page
           </div>
           <div>
             <label htmlFor="account-opening" className="crm-label">
-              Saldo de hoy
+              Balance today
             </label>
             <input
               id="account-opening"
@@ -110,29 +110,29 @@ export default async function CuentasPage({ searchParams }: { searchParams: Page
             />
           </div>
           <button type="submit" className="crm-btn">
-            Crear cuenta
+            Create account
           </button>
         </form>
       </section>
 
       <section>
-        <SectionTitle>Deudas</SectionTitle>
+        <SectionTitle>Debts</SectionTitle>
         <div className="crm-card mb-4 overflow-x-auto">
           {debts.length === 0 ? (
             <p className="text-muted text-sm">
-              Registra cada deuda con lo que debes hoy. Las compras con tarjeta la suben y los abonos la bajan.
+              Record each debt with what you owe today. Card purchases increase it and payments reduce it.
             </p>
           ) : (
             <table className="crm-table">
               <thead>
                 <tr>
-                  <th>Deuda</th>
-                  <th className="num">Tasa E.A.</th>
-                  <th className="num">Pago mínimo</th>
-                  <th className="num">Día de pago</th>
-                  <th className="num">Saldo actual</th>
+                  <th>Debt</th>
+                  <th className="num">Rate (EAR)</th>
+                  <th className="num">Minimum payment</th>
+                  <th className="num">Payment day</th>
+                  <th className="num">Current balance</th>
                   <th>
-                    <span className="sr-only">Acciones</span>
+                    <span className="sr-only">Actions</span>
                   </th>
                 </tr>
               </thead>
@@ -150,8 +150,8 @@ export default async function CuentasPage({ searchParams }: { searchParams: Page
                     <td className="num">
                       <form action={archiveDebtAction}>
                         <input type="hidden" name="id" value={debt.id} />
-                        <button type="submit" className="crm-btn crm-btn-quiet" aria-label={`Archivar ${debt.name}`}>
-                          Archivar
+                        <button type="submit" className="crm-btn crm-btn-quiet" aria-label={`Archive ${debt.name}`}>
+                          Archive
                         </button>
                       </form>
                     </td>
@@ -165,13 +165,13 @@ export default async function CuentasPage({ searchParams }: { searchParams: Page
         <form action={createDebtAction} className="crm-card grid gap-4 sm:grid-cols-2 lg:grid-cols-6 lg:items-end">
           <div>
             <label htmlFor="debt-name" className="crm-label">
-              Nueva deuda
+              New debt
             </label>
-            <input id="debt-name" name="name" className="crm-input" placeholder="Tarjeta Nu" autoComplete="off" required />
+            <input id="debt-name" name="name" className="crm-input" placeholder="Nu credit card" autoComplete="off" required />
           </div>
           <div>
             <label htmlFor="debt-opening" className="crm-label">
-              Debo hoy (COP)
+              Owed today (COP)
             </label>
             <input
               id="debt-opening"
@@ -184,28 +184,28 @@ export default async function CuentasPage({ searchParams }: { searchParams: Page
           </div>
           <div>
             <label htmlFor="debt-rate" className="crm-label">
-              Tasa E.A. %
+              Rate (EAR) %
             </label>
             <input id="debt-rate" name="rate_ea" className="crm-input" inputMode="decimal" placeholder="27" autoComplete="off" />
           </div>
           <div>
             <label htmlFor="debt-min" className="crm-label">
-              Pago mínimo
+              Minimum payment
             </label>
             <input id="debt-min" name="min_payment" className="crm-input" inputMode="decimal" autoComplete="off" />
           </div>
           <div>
             <label htmlFor="debt-day" className="crm-label">
-              Día de pago
+              Payment day
             </label>
             <input id="debt-day" name="due_day" type="number" min={1} max={31} className="crm-input" />
           </div>
           <button type="submit" className="crm-btn">
-            Crear deuda
+            Create debt
           </button>
           <div className="sm:col-span-2 lg:col-span-6">
             <label htmlFor="debt-notes" className="crm-label">
-              Notas
+              Notes
             </label>
             <input id="debt-notes" name="notes" className="crm-input" autoComplete="off" />
           </div>

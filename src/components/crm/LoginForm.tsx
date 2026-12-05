@@ -10,13 +10,13 @@ export default function LoginForm() {
     <form action={action} className="space-y-5">
       <div>
         <label htmlFor="user" className="crm-label">
-          Usuario
+          Username
         </label>
         <input id="user" name="user" className="crm-input" autoComplete="username" required autoFocus />
       </div>
       <div>
         <label htmlFor="password" className="crm-label">
-          Contraseña
+          Password
         </label>
         <input
           id="password"
@@ -31,7 +31,7 @@ export default function LoginForm() {
         {state?.error}
       </p>
       <button type="submit" className="crm-btn w-full" disabled={pending}>
-        {pending ? "Entrando…" : "Entrar"}
+        {pending ? "Logging in…" : "Log in"}
       </button>
     </form>
   );

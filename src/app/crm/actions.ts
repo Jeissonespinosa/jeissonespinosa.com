@@ -64,9 +64,9 @@ async function mutate(path: string, run: () => Promise<void>): Promise<never> {
   redirect(path);
 }
 
-function requireAmount(raw: string, what = "El monto"): number {
+function requireAmount(raw: string, what = "The amount"): number {
   const amount = parseAmount(raw);
-  if (amount === null) throw new UserError(`${what} no es un número válido.`);
+  if (amount === null) throw new UserError(`${what} is not a valid number.`);
   return amount;
 }
 
@@ -104,7 +104,7 @@ export async function createTransactionAction(form: FormData): Promise<void> {
       account_id: originKind === "a" ? origin : null,
       debt_id: type === "pago_deuda" ? id(form, "debt") : originKind === "d" ? origin : null,
       to_account_id: id(form, "to_account"),
-      to_amount: toAmount ? requireAmount(toAmount, "El monto recibido") : null,
+      to_amount: toAmount ? requireAmount(toAmount, "The amount received") : null,
       category: text(form, "category"),
       description: text(form, "description"),
     });
@@ -123,13 +123,13 @@ export async function deleteTransactionAction(form: FormData): Promise<void> {
 export async function createAccountAction(form: FormData): Promise<void> {
   await mutate("/crm/finanzas/cuentas", async () => {
     const name = text(form, "name");
-    if (!name) throw new UserError("La cuenta necesita un nombre.");
+    if (!name) throw new UserError("The account needs a name.");
     const opening = text(form, "opening_balance");
     await createAccount({
       name,
       kind: text(form, "kind") as Account["kind"],
       currency: text(form, "currency") as Currency,
-      opening_balance: opening ? requireAmount(opening, "El saldo inicial") : 0,
+      opening_balance: opening ? requireAmount(opening, "The opening balance") : 0,
     });
   });
 }
@@ -137,15 +137,15 @@ export async function createAccountAction(form: FormData): Promise<void> {
 export async function createDebtAction(form: FormData): Promise<void> {
   await mutate("/crm/finanzas/cuentas", async () => {
     const name = text(form, "name");
-    if (!name) throw new UserError("La deuda necesita un nombre.");
+    if (!name) throw new UserError("The debt needs a name.");
     const minimum = text(form, "min_payment");
     const rate = Number(text(form, "rate_ea").replace(",", ".")) || 0;
     const dueDay = Number(text(form, "due_day")) || null;
     await createDebt({
       name,
-      opening_balance: requireAmount(text(form, "opening_balance"), "El saldo de la deuda"),
+      opening_balance: requireAmount(text(form, "opening_balance"), "The debt balance"),
       rate_ea: rate,
-      min_payment: minimum ? requireAmount(minimum, "El pago mínimo") : null,
+      min_payment: minimum ? requireAmount(minimum, "The minimum payment") : null,
       due_day: dueDay,
       notes: text(form, "notes") || null,
     });
@@ -175,7 +175,7 @@ export async function createInvoiceAction(form: FormData): Promise<void> {
       client_doc: text(form, "client_doc"),
       client_email: text(form, "client_email"),
       concept: text(form, "concept"),
-      amount: requireAmount(text(form, "amount"), "El valor"),
+      amount: requireAmount(text(form, "amount"), "The invoice amount"),
       currency: text(form, "currency") as Currency,
       issued_on: text(form, "issued_on") || todayBogota(),
       due_on: text(form, "due_on") || null,
@@ -186,7 +186,7 @@ export async function createInvoiceAction(form: FormData): Promise<void> {
 export async function sendInvoiceAction(form: FormData): Promise<void> {
   await mutate(backPath(form, "/crm/finanzas/cobros"), async () => {
     const invoice = await getInvoice(id(form, "id") ?? 0);
-    if (!invoice) throw new UserError("Ese cobro no existe.");
+    if (!invoice) throw new UserError("That invoice doesn't exist.");
     await sendCobro(invoice, await getSettings());
   });
 }
@@ -194,7 +194,7 @@ export async function sendInvoiceAction(form: FormData): Promise<void> {
 export async function payInvoiceAction(form: FormData): Promise<void> {
   await mutate(backPath(form, "/crm/finanzas/cobros"), async () => {
     const accountId = id(form, "account");
-    if (!accountId) throw new UserError("Elige la cuenta donde entró el pago.");
+    if (!accountId) throw new UserError("Choose the account the payment went into.");
     await payInvoice(id(form, "id") ?? 0, accountId, text(form, "date") || todayBogota());
   });
 }
@@ -212,8 +212,8 @@ export async function saveSettingsAction(form: FormData): Promise<void> {
   await mutate("/crm/finanzas/ajustes", async () => {
     const trm = Number(text(form, "trm").replace(",", "."));
     const goal = Number(text(form, "goal_usd"));
-    if (!(trm > 0)) throw new UserError("La TRM debe ser un número mayor que cero.");
-    if (!(goal > 0)) throw new UserError("La meta debe ser un número mayor que cero.");
+    if (!(trm > 0)) throw new UserError("The TRM must be a number greater than zero.");
+    if (!(goal > 0)) throw new UserError("The goal must be a number greater than zero.");
     for (const key of SETTING_KEYS) {
       const value = key === "trm" ? String(trm) : key === "goal_usd" ? String(goal) : text(form, key);
       await setSetting(key, value);
@@ -230,7 +230,7 @@ export async function refreshTrmAction(): Promise<void> {
     ).catch(() => null);
     const rows = response?.ok ? ((await response.json()) as { valor?: string }[]) : [];
     const trm = Number(rows[0]?.valor);
-    if (!(trm > 0)) throw new UserError("No se pudo consultar la TRM oficial. Escríbela a mano.");
+    if (!(trm > 0)) throw new UserError("Couldn't fetch the official TRM. Enter it manually.");
     await setSetting("trm", String(trm));
   });
 }

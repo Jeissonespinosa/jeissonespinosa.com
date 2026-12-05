@@ -4,23 +4,23 @@ import Link from "next/link";
 import { useState } from "react";
 import { useFormStatus } from "react-dom";
 import { createTransactionAction } from "@/app/crm/actions";
-import { EXPENSE_CATEGORIES, INCOME_CATEGORIES } from "@/lib/crm/format";
+import { EXPENSE_CATEGORIES, INCOME_CATEGORIES, categoryLabel } from "@/lib/crm/format";
 
 type Option = { id: number; name: string; currency?: string };
 type TxType = "gasto" | "ingreso" | "transferencia" | "pago_deuda";
 
 const TYPES: { value: TxType; label: string }[] = [
-  { value: "gasto", label: "Gasto" },
-  { value: "ingreso", label: "Ingreso" },
-  { value: "transferencia", label: "Transferencia" },
-  { value: "pago_deuda", label: "Pago de deuda" },
+  { value: "gasto", label: "Expense" },
+  { value: "ingreso", label: "Income" },
+  { value: "transferencia", label: "Transfer" },
+  { value: "pago_deuda", label: "Debt payment" },
 ];
 
 function Submit() {
   const { pending } = useFormStatus();
   return (
     <button type="submit" className="crm-btn" disabled={pending}>
-      {pending ? "Guardando…" : "Registrar"}
+      {pending ? "Saving…" : "Add"}
     </button>
   );
 }
@@ -41,9 +41,9 @@ export default function TxForm({
   if (accounts.length === 0) {
     return (
       <p className="text-muted text-sm">
-        Para registrar movimientos primero crea al menos una cuenta en{" "}
+        To add transactions, first create at least one account in{" "}
         <Link href="/crm/finanzas/cuentas" className="text-fg underline underline-offset-4">
-          Cuentas y deudas
+          Accounts and debts
         </Link>
         .
       </p>
@@ -56,7 +56,7 @@ export default function TxForm({
     </option>
   ));
   const categories = type === "ingreso" ? INCOME_CATEGORIES : EXPENSE_CATEGORIES;
-  const originLabel = { gasto: "Pagado con", ingreso: "Entra a", transferencia: "Sale de", pago_deuda: "Sale de" }[type];
+  const originLabel = { gasto: "Paid with", ingreso: "Goes into", transferencia: "From", pago_deuda: "From" }[type];
 
   return (
     // key: al cambiar de tipo se reinician los selects para no arrastrar valores que ya no aplican.
@@ -64,7 +64,7 @@ export default function TxForm({
       <input type="hidden" name="back" value={back} />
       <input type="hidden" name="type" value={type} />
 
-      <div role="radiogroup" aria-label="Tipo de movimiento" className="flex flex-wrap gap-1.5">
+      <div role="radiogroup" aria-label="Transaction type" className="flex flex-wrap gap-1.5">
         {TYPES.map(({ value, label }) => (
           <button
             key={value}
@@ -84,7 +84,7 @@ export default function TxForm({
       <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
         <div>
           <label htmlFor="tx-amount" className="crm-label">
-            Monto
+            Amount
           </label>
           <input
             id="tx-amount"
@@ -98,7 +98,7 @@ export default function TxForm({
         </div>
         <div>
           <label htmlFor="tx-date" className="crm-label">
-            Fecha
+            Date
           </label>
           <input id="tx-date" name="date" type="date" className="crm-input" defaultValue={today} required />
         </div>
@@ -111,7 +111,7 @@ export default function TxForm({
             {type === "gasto" &&
               debts.map((d) => (
                 <option key={d.id} value={`d:${d.id}`}>
-                  {d.name} (crédito)
+                  {d.name} (credit)
                 </option>
               ))}
           </select>
@@ -120,11 +120,13 @@ export default function TxForm({
         {(type === "gasto" || type === "ingreso") && (
           <div>
             <label htmlFor="tx-category" className="crm-label">
-              Categoría
+              Category
             </label>
             <select id="tx-category" name="category" className="crm-input">
               {categories.map((c) => (
-                <option key={c}>{c}</option>
+                <option key={c} value={c}>
+                  {categoryLabel(c)}
+                </option>
               ))}
             </select>
           </div>
@@ -134,7 +136,7 @@ export default function TxForm({
           <>
             <div>
               <label htmlFor="tx-to" className="crm-label">
-                Llega a
+                To
               </label>
               <select id="tx-to" name="to_account" className="crm-input" required>
                 {accounts.map((a) => (
@@ -146,7 +148,7 @@ export default function TxForm({
             </div>
             <div>
               <label htmlFor="tx-to-amount" className="crm-label">
-                Monto recibido (si cambia de moneda)
+                Amount received (if the currency changes)
               </label>
               <input
                 id="tx-to-amount"
@@ -162,7 +164,7 @@ export default function TxForm({
         {type === "pago_deuda" && (
           <div>
             <label htmlFor="tx-debt" className="crm-label">
-              Deuda que abonas
+              Debt you&apos;re paying
             </label>
             <select id="tx-debt" name="debt" className="crm-input" required>
               {debts.map((d) => (
@@ -178,7 +180,7 @@ export default function TxForm({
       <div className="flex flex-col gap-4 sm:flex-row sm:items-end">
         <div className="flex-1">
           <label htmlFor="tx-description" className="crm-label">
-            Descripción
+            Description
           </label>
           <input id="tx-description" name="description" className="crm-input" autoComplete="off" />
         </div>

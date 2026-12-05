@@ -4,7 +4,7 @@ import { ErrorNotice, PageTitle, SectionTitle, firstParam, type PageSearchParams
 import { requireSession } from "@/lib/crm/auth";
 import { getSettings } from "@/lib/crm/data";
 
-export const metadata: Metadata = { title: "Ajustes" };
+export const metadata: Metadata = { title: "Settings" };
 
 export default async function AjustesPage({ searchParams }: { searchParams: PageSearchParams }) {
   await requireSession();
@@ -12,16 +12,16 @@ export default async function AjustesPage({ searchParams }: { searchParams: Page
 
   return (
     <>
-      <PageTitle title="Ajustes" />
+      <PageTitle title="Settings" />
       <ErrorNotice message={firstParam(params.e)} />
 
       <form id="settings" action={saveSettingsAction} className="space-y-10">
         <section>
-          <SectionTitle>Meta y tasa de cambio</SectionTitle>
+          <SectionTitle>Goal and exchange rate</SectionTitle>
           <div className="crm-card grid gap-4 sm:grid-cols-3 sm:items-end">
             <div>
               <label htmlFor="set-goal" className="crm-label">
-                Meta de patrimonio (USD)
+                Net worth goal (USD)
               </label>
               <input
                 id="set-goal"
@@ -34,7 +34,7 @@ export default async function AjustesPage({ searchParams }: { searchParams: Page
             </div>
             <div>
               <label htmlFor="set-trm" className="crm-label">
-                TRM (pesos por dólar)
+                TRM (pesos per dollar)
               </label>
               <input
                 id="set-trm"
@@ -47,23 +47,23 @@ export default async function AjustesPage({ searchParams }: { searchParams: Page
             </div>
             {/* Botón de otro formulario: trae la TRM oficial sin guardar el resto. */}
             <button type="submit" form="refresh-trm" className="crm-btn crm-btn-quiet min-h-11">
-              Traer TRM oficial de hoy
+              Fetch today&apos;s official TRM
             </button>
           </div>
         </section>
 
         <section>
-          <SectionTitle>Tus datos en las cuentas de cobro</SectionTitle>
+          <SectionTitle>Your details on invoices</SectionTitle>
           <div className="crm-card grid gap-4 sm:grid-cols-2">
             <div>
               <label htmlFor="set-name" className="crm-label">
-                Nombre completo
+                Full name
               </label>
               <input id="set-name" name="issuer_name" className="crm-input" defaultValue={settings.issuer_name} />
             </div>
             <div>
               <label htmlFor="set-doc" className="crm-label">
-                Identificación (como debe aparecer)
+                ID (as it should appear)
               </label>
               <input
                 id="set-doc"
@@ -75,19 +75,19 @@ export default async function AjustesPage({ searchParams }: { searchParams: Page
             </div>
             <div>
               <label htmlFor="set-city" className="crm-label">
-                Ciudad
+                City
               </label>
               <input id="set-city" name="issuer_city" className="crm-input" defaultValue={settings.issuer_city} />
             </div>
             <div>
               <label htmlFor="set-phone" className="crm-label">
-                Teléfono
+                Phone
               </label>
               <input id="set-phone" name="issuer_phone" className="crm-input" defaultValue={settings.issuer_phone} />
             </div>
             <div className="sm:col-span-2">
               <label htmlFor="set-email" className="crm-label">
-                Correo (el cliente responde aquí)
+                Email (the client replies here)
               </label>
               <input
                 id="set-email"
@@ -99,7 +99,7 @@ export default async function AjustesPage({ searchParams }: { searchParams: Page
             </div>
             <div className="sm:col-span-2">
               <label htmlFor="set-payment" className="crm-label">
-                Datos para el pago (banco, tipo y número de cuenta)
+                Payment details (bank, account type and number)
               </label>
               <textarea
                 id="set-payment"
@@ -113,7 +113,7 @@ export default async function AjustesPage({ searchParams }: { searchParams: Page
         </section>
 
         <button type="submit" className="crm-btn">
-          Guardar ajustes
+          Save settings
         </button>
       </form>
 

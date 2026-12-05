@@ -38,7 +38,7 @@ export async function login(user: string, password: string, ip: string): Promise
     where ip = ${ip} and not ok and created_at > now() - make_interval(mins => ${WINDOW_MINUTES})
   `) as { failures: number }[];
   if (failures >= MAX_FAILURES) {
-    return { ok: false, error: `Demasiados intentos. Espera ${WINDOW_MINUTES} minutos.` };
+    return { ok: false, error: `Too many attempts. Wait ${WINDOW_MINUTES} minutes.` };
   }
 
   const expectedUser = process.env.CRM_USER ?? "";
@@ -48,7 +48,7 @@ export async function login(user: string, password: string, ip: string): Promise
   const ok = userOk && passwordOk;
 
   await sql`insert into login_attempts (ip, ok) values (${ip}, ${ok})`;
-  if (!ok) return { ok: false, error: "Usuario o contraseña incorrectos." };
+  if (!ok) return { ok: false, error: "Incorrect username or password." };
 
   const store = await cookies();
   store.set(SESSION_COOKIE, await signSession(expectedUser), {

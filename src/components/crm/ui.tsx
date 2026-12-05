@@ -1,7 +1,7 @@
 import type { ReactNode } from "react";
 import { deleteTransactionAction } from "@/app/crm/actions";
 import type { Transaction } from "@/lib/crm/data";
-import { formatDate, money } from "@/lib/crm/format";
+import { categoryLabel, formatDate, money } from "@/lib/crm/format";
 
 export type PageSearchParams = Promise<Record<string, string | string[] | undefined>>;
 
@@ -33,33 +33,33 @@ export function SectionTitle({ children }: { children: ReactNode }) {
 }
 
 const TYPE_LABEL: Record<Transaction["type"], string> = {
-  ingreso: "Ingreso",
-  gasto: "Gasto",
-  transferencia: "Transferencia",
-  pago_deuda: "Pago de deuda",
+  ingreso: "Income",
+  gasto: "Expense",
+  transferencia: "Transfer",
+  pago_deuda: "Debt payment",
 };
 
 function route(tx: Transaction): string {
   if (tx.type === "transferencia") return `${tx.account} → ${tx.to_account}`;
   if (tx.type === "pago_deuda") return `${tx.account} → ${tx.debt}`;
-  return tx.account ?? `${tx.debt} (crédito)`;
+  return tx.account ?? `${tx.debt} (credit)`;
 }
 
 export function TxTable({ transactions, back }: { transactions: Transaction[]; back: string }) {
   if (transactions.length === 0) {
-    return <p className="text-muted py-6 text-sm">Todavía no hay movimientos aquí.</p>;
+    return <p className="text-muted py-6 text-sm">No transactions here yet.</p>;
   }
   return (
     <div className="overflow-x-auto">
       <table className="crm-table">
         <thead>
           <tr>
-            <th>Fecha</th>
-            <th>Movimiento</th>
-            <th>Cuenta</th>
-            <th className="num">Monto</th>
+            <th>Date</th>
+            <th>Transaction</th>
+            <th>Account</th>
+            <th className="num">Amount</th>
             <th>
-              <span className="sr-only">Acciones</span>
+              <span className="sr-only">Actions</span>
             </th>
           </tr>
         </thead>
@@ -70,9 +70,9 @@ export function TxTable({ transactions, back }: { transactions: Transaction[]; b
               <tr key={tx.id}>
                 <td className="text-muted whitespace-nowrap">{formatDate(tx.date)}</td>
                 <td>
-                  <span className="block">{tx.description || tx.category || TYPE_LABEL[tx.type]}</span>
+                  <span className="block">{tx.description || (tx.category && categoryLabel(tx.category)) || TYPE_LABEL[tx.type]}</span>
                   <span className="text-muted text-xs">
-                    {[TYPE_LABEL[tx.type], tx.description ? tx.category : null, tx.source === "whatsapp" ? "WhatsApp" : null]
+                    {[TYPE_LABEL[tx.type], tx.description && tx.category ? categoryLabel(tx.category) : null, tx.source === "whatsapp" ? "WhatsApp" : null]
                       .filter(Boolean)
                       .join(" · ")}
                   </span>
@@ -89,9 +89,9 @@ export function TxTable({ transactions, back }: { transactions: Transaction[]; b
                     <button
                       type="submit"
                       className="crm-btn crm-btn-quiet"
-                      aria-label={`Borrar movimiento del ${formatDate(tx.date)} por ${money(tx.amount, tx.currency)}`}
+                      aria-label={`Delete transaction from ${formatDate(tx.date)} for ${money(tx.amount, tx.currency)}`}
                     >
-                      Borrar
+                      Delete
                     </button>
                   </form>
                 </td>

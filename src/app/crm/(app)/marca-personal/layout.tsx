@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import type { ReactNode } from "react";
 import SectionTabs from "@/components/crm/SectionTabs";
 
-export const metadata: Metadata = { title: { default: "Marca personal", template: "%s · Marca personal" } };
+export const metadata: Metadata = { title: { default: "Personal brand", template: "%s · Personal brand" } };
 
 const tabs = [
   { href: "/crm/marca-personal/linkedin", label: "LinkedIn" },
@@ -12,7 +12,7 @@ const tabs = [
 export default function MarcaPersonalLayout({ children }: { children: ReactNode }) {
   return (
     <>
-      <SectionTabs label="Redes de marca personal" tabs={tabs} />
+      <SectionTabs label="Personal brand networks" tabs={tabs} />
       {children}
     </>
   );

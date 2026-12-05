@@ -7,7 +7,7 @@ export default function Page() {
   return (
     <>
       <PageTitle title="YouTube" />
-      <p className="crm-card text-muted text-sm">Aún no hay herramientas para esta red.</p>
+      <p className="crm-card text-muted text-sm">There are no tools for this network yet.</p>
     </>
   );
 }

@@ -6,12 +6,12 @@ import { requireSession } from "@/lib/crm/auth";
 import { listInvoices } from "@/lib/crm/data";
 import { formatDate, money, todayBogota } from "@/lib/crm/format";
 
-export const metadata: Metadata = { title: "Cobros" };
+export const metadata: Metadata = { title: "Invoices" };
 
 const STATUS = {
-  borrador: { label: "Borrador", className: "text-muted" },
-  enviada: { label: "Enviada", className: "text-fg" },
-  pagada: { label: "Pagada", className: "text-accent" },
+  borrador: { label: "Draft", className: "text-muted" },
+  enviada: { label: "Sent", className: "text-fg" },
+  pagada: { label: "Paid", className: "text-accent" },
 };
 
 export default async function CobrosPage({ searchParams }: { searchParams: PageSearchParams }) {
@@ -20,45 +20,45 @@ export default async function CobrosPage({ searchParams }: { searchParams: PageS
 
   return (
     <>
-      <PageTitle title="Cobros" />
+      <PageTitle title="Invoices" />
       <ErrorNotice message={firstParam(params.e)} />
 
       <section className="mb-12">
-        <SectionTitle>Nueva cuenta de cobro</SectionTitle>
+        <SectionTitle>New invoice</SectionTitle>
         <form action={createInvoiceAction} className="crm-card grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
           <div>
             <label htmlFor="inv-client" className="crm-label">
-              Cliente
+              Client
             </label>
             <input id="inv-client" name="client_name" className="crm-input" autoComplete="off" required />
           </div>
           <div>
             <label htmlFor="inv-doc" className="crm-label">
-              NIT / identificación
+              Tax ID (NIT) / ID number
             </label>
             <input id="inv-doc" name="client_doc" className="crm-input" autoComplete="off" />
           </div>
           <div className="sm:col-span-2">
             <label htmlFor="inv-email" className="crm-label">
-              Correo del cliente
+              Client email
             </label>
             <input id="inv-email" name="client_email" type="email" className="crm-input" autoComplete="off" />
           </div>
           <div className="sm:col-span-2 lg:col-span-4">
             <label htmlFor="inv-concept" className="crm-label">
-              Concepto
+              Description
             </label>
             <textarea id="inv-concept" name="concept" rows={2} className="crm-input" required />
           </div>
           <div>
             <label htmlFor="inv-amount" className="crm-label">
-              Valor
+              Amount
             </label>
             <input id="inv-amount" name="amount" className="crm-input" inputMode="decimal" autoComplete="off" required />
           </div>
           <div>
             <label htmlFor="inv-currency" className="crm-label">
-              Moneda
+              Currency
             </label>
             <select id="inv-currency" name="currency" className="crm-input">
               <option>COP</option>
@@ -67,40 +67,40 @@ export default async function CobrosPage({ searchParams }: { searchParams: PageS
           </div>
           <div>
             <label htmlFor="inv-issued" className="crm-label">
-              Fecha
+              Date
             </label>
             <input id="inv-issued" name="issued_on" type="date" className="crm-input" defaultValue={todayBogota()} required />
           </div>
           <div>
             <label htmlFor="inv-due" className="crm-label">
-              Fecha límite de pago
+              Payment due date
             </label>
             <input id="inv-due" name="due_on" type="date" className="crm-input" />
           </div>
           <div className="sm:col-span-2 lg:col-span-4">
             <button type="submit" className="crm-btn">
-              Crear borrador
+              Create draft
             </button>
           </div>
         </form>
       </section>
 
       <section>
-        <SectionTitle>Cuentas de cobro</SectionTitle>
+        <SectionTitle>Invoices</SectionTitle>
         <div className="crm-card overflow-x-auto">
           {invoices.length === 0 ? (
-            <p className="text-muted text-sm">Aún no has creado cuentas de cobro.</p>
+            <p className="text-muted text-sm">You haven&apos;t created any invoices yet.</p>
           ) : (
             <table className="crm-table">
               <thead>
                 <tr>
-                  <th>N.º</th>
-                  <th>Cliente</th>
-                  <th>Fecha</th>
-                  <th>Estado</th>
-                  <th className="num">Valor</th>
+                  <th>No.</th>
+                  <th>Client</th>
+                  <th>Date</th>
+                  <th>Status</th>
+                  <th className="num">Amount</th>
                   <th>
-                    <span className="sr-only">Abrir</span>
+                    <span className="sr-only">Open</span>
                   </th>
                 </tr>
               </thead>
@@ -117,7 +117,7 @@ export default async function CobrosPage({ searchParams }: { searchParams: PageS
                     <td className="num font-medium">{money(invoice.amount, invoice.currency)}</td>
                     <td className="num">
                       <Link href={`/crm/finanzas/cobros/${invoice.id}`} className="crm-btn crm-btn-quiet">
-                        Abrir
+                        Open
                       </Link>
                     </td>
                   </tr>

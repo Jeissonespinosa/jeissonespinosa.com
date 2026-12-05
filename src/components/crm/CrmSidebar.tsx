@@ -31,7 +31,7 @@ function Icon({ children }: { children: ReactNode }) {
 const tools: Tool[] = [
   {
     href: "/crm/finanzas",
-    label: "Finanzas",
+    label: "Finance",
     icon: (
       <Icon>
         <rect x="3" y="6" width="18" height="13" rx="2.5" />
@@ -42,7 +42,7 @@ const tools: Tool[] = [
   },
   {
     href: "/crm/nutricion",
-    label: "Nutrición",
+    label: "Nutrition",
     icon: (
       <Icon>
         <path d="M12 8c-1.6-1.6-4-1.7-5.6-.3C4.6 9.3 4.6 12.4 6 15.200c1.2 2.4 2.9 4.3 4.4 4.3.6 0 1-.3 1.6-.3s1 .3 1.6.3c1.5 0 3.2-1.9 4.4-4.3 1.4-2.8 1.4-5.9-.4-7.500C16 6.3 13.6 6.4 12 8Z" />
@@ -52,12 +52,23 @@ const tools: Tool[] = [
   },
   {
     href: "/crm/marca-personal",
-    label: "Marca personal",
+    label: "Personal brand",
     icon: (
       <Icon>
         <circle cx="12" cy="9" r="3.5" />
         <path d="M5.5 19.5c.8-3 3.4-4.5 6.5-4.5s5.700 1.5 6.5 4.5" />
         <path d="M18.5 4.5v3M17 6h3" />
+      </Icon>
+    ),
+  },
+  {
+    href: "/crm/work",
+    label: "Work",
+    icon: (
+      <Icon>
+        <rect x="3" y="7.5" width="18" height="12" rx="2.5" />
+        <path d="M9 7.5V6a2 2 0 0 1 2-2h2a2 2 0 0 1 2 2v1.5" />
+        <path d="M3 13h18" />
       </Icon>
     ),
   },
@@ -92,7 +103,7 @@ export default function CrmSidebar({
         <button
           type="button"
           onClick={() => setMobileOpen(true)}
-          aria-label="Abrir menú"
+          aria-label="Open menu"
           aria-expanded={mobileOpen}
           className="-ml-1.5 rounded-lg p-1.5 text-muted hover:text-fg"
         >
@@ -100,13 +111,13 @@ export default function CrmSidebar({
             <path d="M4 7h16M4 12h16M4 17h16" />
           </Icon>
         </button>
-        <span className="font-display text-lg font-semibold tracking-tight">Panel</span>
+        <span className="font-display text-lg font-semibold tracking-tight">Dashboard</span>
       </header>
 
       {mobileOpen && (
         <button
           type="button"
-          aria-label="Cerrar menú"
+          aria-label="Close menu"
           onClick={() => setMobileOpen(false)}
           className="fixed inset-0 z-40 bg-black/60 lg:hidden"
         />
@@ -118,13 +129,13 @@ export default function CrmSidebar({
         } ${collapsed ? "lg:w-[4.25rem]" : "lg:w-60"}`}
       >
         <div className={`flex h-16 items-center gap-2 px-3 ${collapsed ? "lg:justify-center" : "justify-between"}`}>
-          <span className={`pl-2 font-display text-xl font-semibold tracking-tight ${labelClass}`}>Panel</span>
+          <span className={`pl-2 font-display text-xl font-semibold tracking-tight ${labelClass}`}>Dashboard</span>
           <button
             type="button"
             onClick={toggleCollapsed}
-            aria-label={collapsed ? "Desplegar menú" : "Colapsar menú"}
+            aria-label={collapsed ? "Expand menu" : "Collapse menu"}
             aria-expanded={!collapsed}
-            title={collapsed ? "Desplegar menú" : "Colapsar menú"}
+            title={collapsed ? "Expand menu" : "Collapse menu"}
             className="hidden rounded-lg p-2 text-muted transition-colors hover:bg-fg/5 hover:text-fg lg:block"
           >
             <Icon>
@@ -136,7 +147,7 @@ export default function CrmSidebar({
           <button
             type="button"
             onClick={() => setMobileOpen(false)}
-            aria-label="Cerrar menú"
+            aria-label="Close menu"
             className="rounded-lg p-2 text-muted hover:text-fg lg:hidden"
           >
             <Icon>
@@ -145,7 +156,7 @@ export default function CrmSidebar({
           </button>
         </div>
 
-        <nav aria-label="Categorías" className="flex flex-1 flex-col gap-1 overflow-y-auto px-3 py-2">
+        <nav aria-label="Categories" className="flex flex-1 flex-col gap-1 overflow-y-auto px-3 py-2">
           {tools.map(({ href, label, icon }) => {
             const active = pathname === href || pathname.startsWith(`${href}/`);
             return (
@@ -169,7 +180,7 @@ export default function CrmSidebar({
         <form action={logoutAction} className="border-t border-line p-3">
           <button
             type="submit"
-            title={collapsed ? "Salir" : undefined}
+            title={collapsed ? "Log out" : undefined}
             className={`${itemBase} w-full cursor-pointer text-muted hover:bg-fg/5 hover:text-fg ${
               collapsed ? "lg:justify-center lg:px-0" : ""
             }`}
@@ -178,7 +189,7 @@ export default function CrmSidebar({
               <path d="M14 4.5h3.5a2 2 0 0 1 2 2v11a2 2 0 0 1-2 2H14" />
               <path d="M10 8.5 6.5 12l3.5 3.5M6.5 12H15" />
             </Icon>
-            <span className={labelClass}>Salir</span>
+            <span className={labelClass}>Log out</span>
           </button>
         </form>
       </aside>

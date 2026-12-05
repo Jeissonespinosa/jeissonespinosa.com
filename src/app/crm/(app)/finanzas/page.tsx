@@ -4,9 +4,9 @@ import TxForm from "@/components/crm/TxForm";
 import { ErrorNotice, SectionTitle, TxTable, firstParam, type PageSearchParams } from "@/components/crm/ui";
 import { requireSession } from "@/lib/crm/auth";
 import { getSettings, listAccounts, listDebts, listTransactions, monthSummary, netWorth } from "@/lib/crm/data";
-import { currentMonth, formatMonth, money, percent, todayBogota } from "@/lib/crm/format";
+import { categoryLabel, currentMonth, formatMonth, money, percent, todayBogota } from "@/lib/crm/format";
 
-export const metadata: Metadata = { title: "Resumen" };
+export const metadata: Metadata = { title: "Overview" };
 
 function Stat({ label, value, hint }: { label: string; value: string; hint?: string }) {
   return (
@@ -39,7 +39,7 @@ export default async function DashboardPage({ searchParams }: { searchParams: Pa
 
       {/* Patrimonio y meta */}
       <section className="crm-card mt-6 p-6 sm:p-8">
-        <p className="crm-label">Patrimonio neto</p>
+        <p className="crm-label">Net worth</p>
         <p className="font-display text-5xl font-semibold tracking-tight sm:text-7xl">
           {money(worth.netUsd, "USD")}
         </p>
@@ -50,13 +50,13 @@ export default async function DashboardPage({ searchParams }: { searchParams: Pa
         <div className="mt-8">
           <div className="mb-2 flex items-baseline justify-between gap-4 text-sm">
             <span>
-              Meta {money(worth.goalUsd, "USD")} · <span className="text-accent">{percent(worth.progress, 2)}</span>
+              Goal {money(worth.goalUsd, "USD")} · <span className="text-accent">{percent(worth.progress, 2)}</span>
             </span>
-            <span className="text-muted">Faltan {money(remainingUsd, "USD")}</span>
+            <span className="text-muted">{money(remainingUsd, "USD")} to go</span>
           </div>
           <div
             role="progressbar"
-            aria-label="Avance hacia la meta de patrimonio"
+            aria-label="Progress toward the net worth goal"
             aria-valuemin={0}
             aria-valuemax={100}
             aria-valuenow={Math.round(worth.progress * 100)}
@@ -68,26 +68,30 @@ export default async function DashboardPage({ searchParams }: { searchParams: Pa
       </section>
 
       <section className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
-        <Stat label="Liquidez" value={money(worth.liquidCop)} hint={`${accounts.length} cuentas`} />
         <Stat
-          label="Deuda"
-          value={money(worth.debtCop)}
-          hint={worth.monthlyInterestCop > 0 ? `≈ ${money(worth.monthlyInterestCop)} de interés al mes` : "Sin interés"}
+          label="Liquid assets"
+          value={money(worth.liquidCop)}
+          hint={`${accounts.length} ${accounts.length === 1 ? "account" : "accounts"}`}
         />
-        <Stat label={`Ingresos · ${formatMonth(month)}`} value={money(summary.income)} />
         <Stat
-          label={`Gastos · ${formatMonth(month)}`}
+          label="Debt"
+          value={money(worth.debtCop)}
+          hint={worth.monthlyInterestCop > 0 ? `≈ ${money(worth.monthlyInterestCop)} in interest per month` : "No interest"}
+        />
+        <Stat label={`Income · ${formatMonth(month)}`} value={money(summary.income)} />
+        <Stat
+          label={`Expenses · ${formatMonth(month)}`}
           value={money(summary.expenses)}
           hint={
             summary.savingsRate === null
-              ? "Sin ingresos registrados este mes"
-              : `Tasa de ahorro ${percent(summary.savingsRate)}`
+              ? "No income recorded this month"
+              : `Savings rate ${percent(summary.savingsRate)}`
           }
         />
       </section>
 
       <section>
-        <SectionTitle>Registrar movimiento</SectionTitle>
+        <SectionTitle>Add transaction</SectionTitle>
         <div className="crm-card">
           <TxForm accounts={accounts} debts={debts} today={todayBogota()} back="/crm/finanzas" />
         </div>
@@ -95,15 +99,15 @@ export default async function DashboardPage({ searchParams }: { searchParams: Pa
 
       <div className="grid gap-10 lg:grid-cols-2">
         <section>
-          <SectionTitle>Cuentas</SectionTitle>
+          <SectionTitle>Accounts</SectionTitle>
           <div className="crm-card">
             {accounts.length === 0 ? (
               <p className="text-muted text-sm">
-                Crea tus cuentas en{" "}
+                Create your accounts in{" "}
                 <Link href="/crm/finanzas/cuentas" className="text-fg underline underline-offset-4">
-                  Cuentas y deudas
+                  Accounts and debts
                 </Link>{" "}
-                con el saldo que tienen hoy.
+                with their balance as of today.
               </p>
             ) : (
               <ul className="divide-line divide-y">
@@ -121,10 +125,10 @@ export default async function DashboardPage({ searchParams }: { searchParams: Pa
         </section>
 
         <section>
-          <SectionTitle>Deudas</SectionTitle>
+          <SectionTitle>Debts</SectionTitle>
           <div className="crm-card">
             {debts.length === 0 ? (
-              <p className="text-muted text-sm">Sin deudas registradas.</p>
+              <p className="text-muted text-sm">No debts recorded.</p>
             ) : (
               <ul className="divide-line divide-y">
                 {debts.map((debt) => (
@@ -132,7 +136,7 @@ export default async function DashboardPage({ searchParams }: { searchParams: Pa
                     <span>
                       {debt.name}
                       <span className="text-muted ml-2 text-xs">
-                        {debt.rate_ea > 0 ? `${percent(debt.rate_ea / 100)} E.A.` : "0%"}
+                        {debt.rate_ea > 0 ? `${percent(debt.rate_ea / 100)} EAR` : "0%"}
                       </span>
                     </span>
                     <span>{money(debt.balance)}</span>
@@ -145,16 +149,16 @@ export default async function DashboardPage({ searchParams }: { searchParams: Pa
       </div>
 
       <section>
-        <SectionTitle>En qué se fue · {formatMonth(month)}</SectionTitle>
+        <SectionTitle>Where it went · {formatMonth(month)}</SectionTitle>
         <div className="crm-card">
           {summary.byCategory.length === 0 ? (
-            <p className="text-muted text-sm">Aún no hay gastos este mes.</p>
+            <p className="text-muted text-sm">No expenses this month yet.</p>
           ) : (
             <ul className="space-y-3">
               {summary.byCategory.map(({ category, total }) => (
                 <li key={category}>
                   <div className="mb-1 flex items-baseline justify-between gap-4 text-sm">
-                    <span>{category}</span>
+                    <span>{categoryLabel(category)}</span>
                     <span>
                       {money(total)} <span className="text-muted text-xs">{percent(total / summary.expenses, 0)}</span>
                     </span>
@@ -171,9 +175,9 @@ export default async function DashboardPage({ searchParams }: { searchParams: Pa
 
       <section>
         <div className="mb-4 flex items-center justify-between gap-4">
-          <h2 className="section-label">Últimos movimientos</h2>
+          <h2 className="section-label">Latest transactions</h2>
           <Link href="/crm/finanzas/movimientos" className="text-muted hover:text-fg text-sm underline underline-offset-4">
-            Ver todos
+            View all
           </Link>
         </div>
         <div className="crm-card">

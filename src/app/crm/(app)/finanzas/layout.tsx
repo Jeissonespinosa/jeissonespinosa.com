@@ -2,20 +2,20 @@ import type { Metadata } from "next";
 import type { ReactNode } from "react";
 import SectionTabs from "@/components/crm/SectionTabs";
 
-export const metadata: Metadata = { title: { default: "Finanzas", template: "%s · Finanzas" } };
+export const metadata: Metadata = { title: { default: "Finance", template: "%s · Finance" } };
 
 const tabs = [
-  { href: "/crm/finanzas", label: "Resumen", exact: true },
-  { href: "/crm/finanzas/movimientos", label: "Movimientos" },
-  { href: "/crm/finanzas/cuentas", label: "Cuentas y deudas" },
-  { href: "/crm/finanzas/cobros", label: "Cobros" },
-  { href: "/crm/finanzas/ajustes", label: "Ajustes" },
+  { href: "/crm/finanzas", label: "Overview", exact: true },
+  { href: "/crm/finanzas/movimientos", label: "Transactions" },
+  { href: "/crm/finanzas/cuentas", label: "Accounts and debts" },
+  { href: "/crm/finanzas/cobros", label: "Invoices" },
+  { href: "/crm/finanzas/ajustes", label: "Settings" },
 ];
 
 export default function FinanzasLayout({ children }: { children: ReactNode }) {
   return (
     <>
-      <SectionTabs label="Herramientas de finanzas" tabs={tabs} />
+      <SectionTabs label="Finance tools" tabs={tabs} />
       {children}
     </>
   );

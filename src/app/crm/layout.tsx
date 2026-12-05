@@ -23,14 +23,14 @@ const clashDisplay = localFont({
 });
 
 export const metadata: Metadata = {
-  title: { default: "Panel", template: "%s · Panel" },
+  title: { default: "Dashboard", template: "%s · Dashboard" },
   robots: { index: false, follow: false },
 };
 
 /** Layout raíz del CRM: independiente del sitio público (sin animaciones, cursor ni idiomas). */
 export default function CrmRootLayout({ children }: { children: ReactNode }) {
   return (
-    <html lang="es" className={`${generalSans.variable} ${clashDisplay.variable} h-full antialiased`}>
+    <html lang="en" className={`${generalSans.variable} ${clashDisplay.variable} h-full antialiased`}>
       <body className="crm min-h-full">{children}</body>
     </html>
   );

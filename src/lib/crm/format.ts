@@ -28,18 +28,19 @@ export function currentMonth(): string {
   return todayBogota().slice(0, 7);
 }
 
+// La fecha larga solo se usa en la cuenta de cobro, que es un documento en español.
 const longDate = new Intl.DateTimeFormat("es-CO", {
   day: "numeric",
   month: "long",
   year: "numeric",
   timeZone: "UTC",
 });
-const shortDate = new Intl.DateTimeFormat("es-CO", {
+const shortDate = new Intl.DateTimeFormat("en-US", {
   day: "2-digit",
   month: "short",
   timeZone: "UTC",
 });
-const monthName = new Intl.DateTimeFormat("es-CO", {
+const monthName = new Intl.DateTimeFormat("en-US", {
   month: "long",
   year: "numeric",
   timeZone: "UTC",
@@ -88,3 +89,32 @@ export const EXPENSE_CATEGORIES = [
 ] as const;
 
 export const INCOME_CATEGORIES = ["Cliente fijo", "Freelance", "Trading", "Otros ingresos"] as const;
+
+/**
+ * Etiquetas en inglés para mostrar en el CRM. En la base (y en el agente de WhatsApp)
+ * la categoría sigue siendo el valor en español.
+ */
+const CATEGORY_LABELS: Record<string, string> = {
+  Alimentación: "Food",
+  Arriendo: "Rent",
+  Servicios: "Utilities",
+  Transporte: "Transport",
+  Familia: "Family",
+  Suscripciones: "Subscriptions",
+  "Herramientas e IA": "Tools & AI",
+  Educación: "Education",
+  Trading: "Trading",
+  Salud: "Health",
+  Ocio: "Leisure",
+  Intereses: "Interest",
+  Impuestos: "Taxes",
+  Otros: "Other",
+  "Cliente fijo": "Retainer client",
+  Freelance: "Freelance",
+  "Otros ingresos": "Other income",
+  "Sin categoría": "Uncategorized",
+};
+
+export function categoryLabel(category: string): string {
+  return CATEGORY_LABELS[category] ?? category;
+}

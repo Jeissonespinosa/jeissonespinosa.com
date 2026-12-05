@@ -168,7 +168,7 @@ export async function createAccount(input: {
       values (${input.name}, ${input.kind}, ${input.currency}, ${input.opening_balance})
     `;
   } catch (error) {
-    if (isUniqueViolation(error)) throw new UserError(`Ya existe una cuenta llamada "${input.name}".`);
+    if (isUniqueViolation(error)) throw new UserError(`An account named "${input.name}" already exists.`);
     throw error;
   }
 }
@@ -188,7 +188,7 @@ export async function createDebt(input: {
               ${input.due_day}, ${input.notes})
     `;
   } catch (error) {
-    if (isUniqueViolation(error)) throw new UserError(`Ya existe una deuda llamada "${input.name}".`);
+    if (isUniqueViolation(error)) throw new UserError(`A debt named "${input.name}" already exists.`);
     throw error;
   }
 }
@@ -223,8 +223,8 @@ export async function listTransactions(options: { month?: string; limit?: number
 
 /** Valida la forma del movimiento según su tipo y lo guarda. Devuelve el id. */
 export async function createTransaction(input: NewTransaction): Promise<number> {
-  if (!/^\d{4}-\d{2}-\d{2}$/.test(input.date)) throw new UserError("La fecha no es válida.");
-  if (!(input.amount > 0)) throw new UserError("El monto debe ser mayor que cero.");
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(input.date)) throw new UserError("The date is not valid.");
+  if (!(input.amount > 0)) throw new UserError("The amount must be greater than zero.");
 
   const account_id = input.account_id ?? null;
   let to_account_id = input.to_account_id ?? null;
@@ -232,22 +232,22 @@ export async function createTransaction(input: NewTransaction): Promise<number> 
   let debt_id = input.debt_id ?? null;
   switch (input.type) {
     case "ingreso":
-      if (!account_id) throw new UserError("Un ingreso necesita la cuenta donde entra el dinero.");
+      if (!account_id) throw new UserError("An income needs the account the money goes into.");
       to_account_id = to_amount = debt_id = null;
       break;
     case "gasto":
       if (Boolean(account_id) === Boolean(debt_id)) {
-        throw new UserError("Un gasto se paga desde una cuenta o con una tarjeta/deuda, una de las dos.");
+        throw new UserError("An expense is paid either from an account or with a card/debt, not both.");
       }
       to_account_id = to_amount = null;
       break;
     case "transferencia":
-      if (!account_id || !to_account_id) throw new UserError("Una transferencia necesita cuenta de origen y destino.");
-      if (account_id === to_account_id) throw new UserError("El origen y el destino no pueden ser la misma cuenta.");
+      if (!account_id || !to_account_id) throw new UserError("A transfer needs a source and a destination account.");
+      if (account_id === to_account_id) throw new UserError("The source and the destination can't be the same account.");
       debt_id = null;
       break;
     case "pago_deuda":
-      if (!account_id || !debt_id) throw new UserError("Un pago de deuda necesita la cuenta de origen y la deuda.");
+      if (!account_id || !debt_id) throw new UserError("A debt payment needs the source account and the debt.");
       to_account_id = to_amount = null;
       break;
   }
@@ -363,9 +363,9 @@ export async function getInvoiceByNumber(number: number): Promise<Invoice | null
 }
 
 export async function createInvoice(input: NewInvoice): Promise<Invoice> {
-  if (!(input.amount > 0)) throw new UserError("El valor del cobro debe ser mayor que cero.");
+  if (!(input.amount > 0)) throw new UserError("The invoice amount must be greater than zero.");
   if (!input.client_name.trim() || !input.concept.trim()) {
-    throw new UserError("El cobro necesita cliente y concepto.");
+    throw new UserError("The invoice needs a client and a description.");
   }
   const [row] = (await db()`
     insert into invoices (number, client_name, client_doc, client_email, concept, amount, currency, issued_on, due_on)
@@ -385,14 +385,14 @@ export async function markInvoiceSent(id: number): Promise<void> {
 /** Marca el cobro como pagado y registra el ingreso en la cuenta indicada. */
 export async function payInvoice(id: number, accountId: number, date: string): Promise<void> {
   const invoice = await getInvoice(id);
-  if (!invoice) throw new UserError("Ese cobro no existe.");
-  if (invoice.status === "pagada") throw new UserError("Ese cobro ya estaba marcado como pagado.");
+  if (!invoice) throw new UserError("That invoice doesn't exist.");
+  if (invoice.status === "pagada") throw new UserError("That invoice was already marked as paid.");
   const account = (await listAccounts()).find((a) => a.id === accountId);
-  if (!account) throw new UserError("La cuenta no existe.");
+  if (!account) throw new UserError("That account doesn't exist.");
   if (account.currency !== invoice.currency) {
     throw new UserError(
-      `El cobro está en ${invoice.currency} y la cuenta "${account.name}" en ${account.currency}. ` +
-        "Regístralo en una cuenta de la misma moneda y luego haz la transferencia con el valor convertido.",
+      `The invoice is in ${invoice.currency} and the account "${account.name}" is in ${account.currency}. ` +
+        "Record it in an account with the same currency, then transfer the converted amount.",
     );
   }
   await createTransaction({
@@ -401,7 +401,7 @@ export async function payInvoice(id: number, accountId: number, date: string): P
     amount: invoice.amount,
     account_id: accountId,
     category: "Cliente fijo",
-    description: `Cuenta de cobro #${invoice.number} · ${invoice.client_name}`,
+    description: `Invoice #${invoice.number} · ${invoice.client_name}`,
   });
   await db()`update invoices set status = 'pagada', paid_at = now() where id = ${id}`;
 }

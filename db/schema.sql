@@ -79,3 +79,32 @@ create index if not exists login_attempts_ip_idx on login_attempts (ip, created_
 
 insert into settings (key, value) values ('trm', '4000'), ('goal_usd', '100000')
 on conflict (key) do nothing;
+
+-- Work: ofertas de trabajo y hojas de vida (/crm/work).
+create table if not exists resumes (
+  id         serial primary key,
+  name       text not null unique,
+  focus      text not null,
+  url        text,
+  archived   boolean not null default false,
+  created_at timestamptz not null default now()
+);
+
+create table if not exists jobs (
+  id          serial primary key,
+  source      text not null default 'linkedin',
+  dedupe_key  text not null unique,
+  url         text not null,
+  title       text not null,
+  company     text,
+  location    text,
+  description text,
+  posted_on   date,
+  segment     text check (segment in ('forward_deployed', 'ai_automation', 'full_stack', 'solutions', 'other')),
+  fit         int check (fit between 0 and 100),
+  resume_id   int references resumes (id),
+  reason      text,
+  status      text not null default 'new' check (status in ('new', 'saved', 'applied', 'discarded')),
+  created_at  timestamptz not null default now()
+);
+create index if not exists jobs_status_idx on jobs (status, fit desc nulls last);

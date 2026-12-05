@@ -6,7 +6,7 @@ import { requireSession } from "@/lib/crm/auth";
 import { getSettings, listAccounts, listDebts, listTransactions, monthSummary } from "@/lib/crm/data";
 import { currentMonth, formatMonth, money, percent, todayBogota } from "@/lib/crm/format";
 
-export const metadata: Metadata = { title: "Movimientos" };
+export const metadata: Metadata = { title: "Transactions" };
 
 function shiftMonth(month: string, delta: number): string {
   const [year, monthIndex] = month.split("-").map(Number);
@@ -30,12 +30,12 @@ export default async function MovimientosPage({ searchParams }: { searchParams: 
 
   return (
     <>
-      <PageTitle title="Movimientos">
+      <PageTitle title="Transactions">
         <div className="flex items-center gap-2 text-sm">
           <Link
             href={`/crm/finanzas/movimientos?mes=${shiftMonth(month, -1)}`}
             className="crm-btn crm-btn-quiet"
-            aria-label="Mes anterior"
+            aria-label="Previous month"
           >
             ←
           </Link>
@@ -43,7 +43,7 @@ export default async function MovimientosPage({ searchParams }: { searchParams: 
           <Link
             href={`/crm/finanzas/movimientos?mes=${shiftMonth(month, 1)}`}
             className="crm-btn crm-btn-quiet"
-            aria-label="Mes siguiente"
+            aria-label="Next month"
           >
             →
           </Link>
@@ -58,20 +58,20 @@ export default async function MovimientosPage({ searchParams }: { searchParams: 
 
       <dl className="mb-4 flex flex-wrap gap-x-8 gap-y-2 text-sm">
         <div className="flex gap-2">
-          <dt className="text-muted">Ingresos</dt>
+          <dt className="text-muted">Income</dt>
           <dd className="text-accent">{money(summary.income)}</dd>
         </div>
         <div className="flex gap-2">
-          <dt className="text-muted">Gastos</dt>
+          <dt className="text-muted">Expenses</dt>
           <dd>{money(summary.expenses)}</dd>
         </div>
         <div className="flex gap-2">
-          <dt className="text-muted">Quedó</dt>
+          <dt className="text-muted">Net</dt>
           <dd className={summary.savings < 0 ? "text-red-300" : ""}>{money(summary.savings)}</dd>
         </div>
         {summary.savingsRate !== null && (
           <div className="flex gap-2">
-            <dt className="text-muted">Tasa de ahorro</dt>
+            <dt className="text-muted">Savings rate</dt>
             <dd>{percent(summary.savingsRate)}</dd>
           </div>
         )}
