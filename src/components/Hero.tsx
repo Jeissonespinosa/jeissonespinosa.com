@@ -5,7 +5,6 @@ import type { Site } from "@/content/site";
 import { gsap, useGSAP } from "@/lib/gsap";
 import { onLoaded } from "@/lib/loaded";
 import { scrollToTarget } from "@/lib/lenis";
-import Clock from "./ui/Clock";
 
 export default function Hero({ site }: { site: Site }) {
   const root = useRef<HTMLElement>(null);
@@ -102,10 +101,6 @@ export default function Hero({ site }: { site: Site }) {
 
       {/* Abajo */}
       <div className="hero-fade gsap-fade flex flex-wrap items-end justify-between gap-6 text-xs uppercase tracking-[0.2em] text-muted">
-        <div className="flex flex-col gap-1">
-          <span>{site.country}</span>
-          <Clock className="text-fg" />
-        </div>
         <button
           type="button"
           onClick={() => scrollToTarget("#servicios")}

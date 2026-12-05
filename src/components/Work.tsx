@@ -57,6 +57,22 @@ export default function Work({ site }: { site: Site }) {
                     priority={i < 2}
                   />
                 </div>
+                {/* Al pasar el mouse: lo que se construyó para el cliente */}
+                <div className="absolute inset-0 flex flex-col justify-end bg-bg/85 p-5 opacity-0 backdrop-blur-sm transition-opacity duration-500 group-hover:opacity-100 group-focus-visible:opacity-100 md:p-7">
+                  <span className="text-xs uppercase tracking-[0.18em] text-accent">
+                    {site.ui.built}
+                  </span>
+                  <ul className="mt-3 grid translate-y-3 gap-x-6 gap-y-1.5 text-sm text-fg transition-transform duration-700 ease-out-expo group-hover:translate-y-0 sm:grid-cols-2">
+                    {p.highlights.map((item) => (
+                      <li key={item} className="flex gap-2">
+                        <span aria-hidden className="text-accent">
+                          +
+                        </span>
+                        {item}
+                      </li>
+                    ))}
+                  </ul>
+                </div>
                 <span className="absolute left-5 top-5 rounded-full border border-fg/20 bg-bg/60 px-3 py-1 text-xs tracking-[0.08em] text-fg backdrop-blur-sm">
                   {p.domain}
                 </span>
@@ -78,7 +94,20 @@ export default function Work({ site }: { site: Site }) {
                   ↗
                 </span>
               </div>
-              <p className="mt-4 max-w-md text-sm leading-relaxed text-muted">{p.description}</p>
+              {p.description && (
+                <p className="mt-4 max-w-md text-sm leading-relaxed text-muted">{p.description}</p>
+              )}
+              {/* En pantallas táctiles no hay hover: se muestran como etiquetas */}
+              <ul className="mt-4 hidden flex-wrap gap-2 [@media(hover:none)]:flex">
+                {p.highlights.map((item) => (
+                  <li
+                    key={item}
+                    className="rounded-full border border-line px-3 py-1 text-xs text-muted"
+                  >
+                    {item}
+                  </li>
+                ))}
+              </ul>
             </a>
           </li>
         ))}

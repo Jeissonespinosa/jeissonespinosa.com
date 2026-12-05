@@ -7,11 +7,10 @@ import { gsap, useGSAP } from "@/lib/gsap";
 import { getLenis, scrollToTarget } from "@/lib/lenis";
 import { onLoaded } from "@/lib/loaded";
 import Magnetic from "./ui/Magnetic";
-import Clock from "./ui/Clock";
 
 /**
  * Navegación en dos piezas:
- * - Fila superior mínima: logo, reloj y cambio de idioma.
+ * - Fila superior mínima: logo y cambio de idioma.
  * - Píldora flotante inferior (como la referencia): inicio, enlaces y botón de contacto.
  */
 export default function Nav({ site }: { site: Site }) {
@@ -106,10 +105,7 @@ export default function Nav({ site }: { site: Site }) {
               <span className="text-accent">.</span>
             </button>
           </Magnetic>
-          <div className="pointer-events-auto flex items-center gap-6">
-            <Clock className="text-xs uppercase tracking-[0.18em] text-fg/70" />
-            {langSwitch}
-          </div>
+          <div className="pointer-events-auto">{langSwitch}</div>
         </div>
       </div>
 
@@ -193,11 +189,7 @@ export default function Nav({ site }: { site: Site }) {
             </li>
           ))}
         </ul>
-        <div className="flex flex-wrap items-end justify-between gap-4 text-xs uppercase tracking-[0.18em] text-muted">
-          <div className="flex flex-col gap-1">
-            <span>{site.country}</span>
-            <Clock />
-          </div>
+        <div className="text-xs uppercase tracking-[0.18em] text-muted">
           <ul className="flex gap-4">
             {site.socials.map((s) => (
               <li key={s.label}>

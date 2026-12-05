@@ -13,9 +13,6 @@ export const common = {
   name: "Jeisson Espinosa",
   email: "jeissonespinosar@gmail.com",
   url: "https://jeissonespinosa.com",
-  country: "Colombia",
-  timezone: "America/Bogota",
-  timezoneLabel: "GMT-5",
   socials: [
     { label: "LinkedIn", href: "https://www.linkedin.com/in/jeissonespinosaproduct/" },
     { label: "GitHub", href: "https://github.com/Jeissonespinosa" },
@@ -25,7 +22,9 @@ export const common = {
 type Project = {
   title: string;
   category: string;
-  description: string;
+  description?: string;
+  /** Lo que se construyó para el cliente; aparece al pasar el mouse sobre el proyecto. */
+  highlights: string[];
   href: string;
   domain: string;
   image: string;
@@ -53,6 +52,7 @@ export interface Content {
   ui: {
     scroll: string;
     view: string;
+    built: string; // título de la lista que aparece sobre el proyecto
     backToTop: string;
     openMenu: string;
     closeMenu: string;
@@ -102,13 +102,13 @@ const projectBase = {
     image: "/projects/thespanishstorychannel.jpg",
   },
   tropicert: {
-    href: "https://tropicert-web.vercel.app/",
-    domain: "tropicert-web.vercel.app",
+    href: "https://www.tropicert.com/",
+    domain: "tropicert.com",
     image: "/projects/tropicert.jpg",
   },
   cdaSumapaz: {
-    href: "https://cda-sumapaz.vercel.app/",
-    domain: "cda-sumapaz.vercel.app",
+    href: "https://cdasumapaz.com/",
+    domain: "cdasumapaz.com",
     image: "/projects/cda-sumapaz.jpg",
   },
   lawwork: {
@@ -127,7 +127,7 @@ const projectBase = {
 /* ESPAÑOL                                                             */
 /* ------------------------------------------------------------------ */
 const es: Content = {
-  role: "Forward Deployed Engineer · Agentes de IA",
+  role: "AI Builder · Agentes, automatización y software a medida",
   intro:
     "Me integro con los equipos, convierto problemas de negocio ambiguos en agentes de IA, integraciones y software a medida, y los llevo a producción.",
   availability: "Abierto a roles de Forward Deployed Engineer",
@@ -141,6 +141,7 @@ const es: Content = {
   ui: {
     scroll: "Desplázate",
     view: "Ver",
+    built: "Lo que construimos",
     backToTop: "Volver arriba",
     openMenu: "Abrir menú",
     closeMenu: "Cerrar menú",
@@ -150,16 +151,14 @@ const es: Content = {
     close: "Cerrar",
   },
   stats: [
-    "5+ años llevando productos a producción",
-    "Agentes de IA",
     "n8n",
     "Claude",
+    "Agentes de IA",
     "React · TypeScript · Node.js",
     "APIs y webhooks",
     "CRMs a medida",
     "Next.js",
     "Vercel",
-    "Del discovery a producción",
   ],
   sections: {
     services: {
@@ -225,15 +224,18 @@ const es: Content = {
     label: "Sobre mí",
     title: ["Tecnología", "con criterio"],
     statement:
-      "Ingeniero. Constructor. Traductor. Me siento dentro del problema del negocio, no al lado. Pregunto por qué antes de cómo, convierto necesidades ambiguas en arquitecturas simples y entrego agentes de IA, integraciones y software a medida que resisten producción. Me hago cargo del resultado de punta a punta: desde la primera llamada de discovery hasta las métricas después del lanzamiento.",
+      "Soy un builder. Me siento dentro del problema del negocio, no al lado. Pregunto por qué antes de cómo, convierto necesidades ambiguas en arquitecturas simples y entrego agentes de IA, integraciones y software a medida que resisten producción. Me hago cargo del resultado de punta a punta: desde la primera llamada de discovery hasta las métricas después del lanzamiento.",
   },
   projects: [
     {
       ...projectBase.passGallery,
       title: "Pass Gallery",
       category: "Sitio web · Webflow",
-      description:
-        "Sitio de marketing para una plataforma de galerías y venta de impresiones para fotógrafos profesionales.",
+      highlights: [
+        "Automatización de procesos",
+        "Generación automática de leads",
+        "Soporte al cliente automatizado",
+      ],
     },
     {
       ...projectBase.tropicert,
@@ -241,6 +243,13 @@ const es: Content = {
       category: "Plataforma · Next.js",
       description:
         "Organismo de certificación agropecuaria. Sitio corporativo con portal de operadores, documentos y solicitud de certificación en línea.",
+      highlights: [
+        "CRM a medida",
+        "Onboarding de clientes automatizado",
+        "Recordatorios automáticos por correo",
+        "Revisión automática de documentos",
+        "Edición de video automatizada para YouTube",
+      ],
     },
     {
       ...projectBase.cdaSumapaz,
@@ -248,6 +257,12 @@ const es: Content = {
       category: "Sitio web · Next.js",
       description:
         "Centro de diagnóstico automotor en Fusagasugá. Agenda de turnos en línea, contacto por WhatsApp y blog optimizado para búsquedas locales.",
+      highlights: [
+        "Sitio web",
+        "Creación automática de blogs",
+        "Agendamiento automatizado",
+        "Onboarding automatizado",
+      ],
     },
     {
       ...projectBase.spanishStory,
@@ -255,6 +270,17 @@ const es: Content = {
       category: "Sitio web · Next.js",
       description:
         "Plataforma para aprender español con historias cortas nivel A1: videos, guías de estudio descargables y un juego interactivo.",
+      highlights: [
+        "Generación de historias",
+        "Creación de imágenes",
+        "Creación de videos",
+        "Textos y subtítulos",
+        "Subida automática a YouTube",
+        "Creación de Shorts",
+        "Títulos, descripciones y etiquetas",
+        "Configuración de YouTube Studio",
+        "Análisis de métricas",
+      ],
     },
     {
       ...projectBase.lawwork,
@@ -262,6 +288,12 @@ const es: Content = {
       category: "Sitio web · Webflow",
       description:
         "Firma de abogados especialistas en derecho corporativo. Sitio editorial con blog y catálogo de servicios legales.",
+      highlights: [
+        "CRM a medida",
+        "Automatización de requerimientos de clientes",
+        "Notificaciones automáticas a clientes",
+        "Creación automática de contratos",
+      ],
     },
   ],
   experience: [
@@ -344,7 +376,7 @@ const es: Content = {
 /* ENGLISH                                                             */
 /* ------------------------------------------------------------------ */
 const en: Content = {
-  role: "Forward Deployed Engineer · AI Agents",
+  role: "AI Builder · Agents, Automation & Custom Software",
   intro:
     "I embed with teams, turn ambiguous business problems into AI agents, integrations and custom software, and ship them to production.",
   availability: "Open to Forward Deployed Engineer roles",
@@ -358,6 +390,7 @@ const en: Content = {
   ui: {
     scroll: "Scroll",
     view: "View",
+    built: "What we built",
     backToTop: "Back to top",
     openMenu: "Open menu",
     closeMenu: "Close menu",
@@ -367,16 +400,14 @@ const en: Content = {
     close: "Close",
   },
   stats: [
-    "5+ years shipping to production",
-    "AI agents",
     "n8n",
     "Claude",
+    "AI agents",
     "React · TypeScript · Node.js",
     "APIs & webhooks",
     "Custom CRMs",
     "Next.js",
     "Vercel",
-    "Discovery to production",
   ],
   sections: {
     services: {
@@ -441,15 +472,18 @@ const en: Content = {
     label: "About me",
     title: ["Technology", "with judgment"],
     statement:
-      "Engineer. Builder. Translator. I sit inside the business problem, not next to it. I ask why before how, turn ambiguous needs into simple architectures, and ship AI agents, integrations and custom software that hold up in production. I own the outcome end to end, from the first discovery call to the metrics after launch.",
+      "I'm a builder. I sit inside the business problem, not next to it. I ask why before how, turn ambiguous needs into simple architectures, and ship AI agents, integrations and custom software that hold up in production. I own the outcome end to end, from the first discovery call to the metrics after launch.",
   },
   projects: [
     {
       ...projectBase.passGallery,
       title: "Pass Gallery",
       category: "Website · Webflow",
-      description:
-        "Marketing site for a gallery-sharing and print-sales platform built for professional photographers.",
+      highlights: [
+        "Process automation",
+        "Automated lead generation",
+        "Automated customer support",
+      ],
     },
     {
       ...projectBase.tropicert,
@@ -457,6 +491,13 @@ const en: Content = {
       category: "Platform · Next.js",
       description:
         "Agricultural certification body. Corporate site with an operators portal, document center and online certification requests.",
+      highlights: [
+        "Custom CRM",
+        "Automated client onboarding",
+        "Automated email reminders",
+        "Automated document review",
+        "Automated video editing for YouTube",
+      ],
     },
     {
       ...projectBase.cdaSumapaz,
@@ -464,6 +505,12 @@ const en: Content = {
       category: "Website · Next.js",
       description:
         "Vehicle inspection center in Fusagasugá. Online appointment booking, WhatsApp contact and a blog optimized for local search.",
+      highlights: [
+        "Website",
+        "Automated blog creation",
+        "Automated appointment scheduling",
+        "Automated onboarding",
+      ],
     },
     {
       ...projectBase.spanishStory,
@@ -471,6 +518,17 @@ const en: Content = {
       category: "Website · Next.js",
       description:
         "A platform to learn Spanish through short A1-level stories: videos, downloadable study guides and an interactive game.",
+      highlights: [
+        "Story generation",
+        "Image creation",
+        "Video creation",
+        "On-screen text and captions",
+        "Automated YouTube uploads",
+        "Shorts creation",
+        "Titles, descriptions and tags",
+        "YouTube Studio setup",
+        "Metrics analysis",
+      ],
     },
     {
       ...projectBase.lawwork,
@@ -478,6 +536,12 @@ const en: Content = {
       category: "Website · Webflow",
       description:
         "Corporate law firm. Editorial website with a blog and a catalog of legal services.",
+      highlights: [
+        "Custom CRM",
+        "Client request automation",
+        "Automated client notifications",
+        "Automated contract creation",
+      ],
     },
   ],
   experience: [
