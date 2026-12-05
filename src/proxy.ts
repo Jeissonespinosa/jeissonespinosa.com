@@ -1,12 +1,12 @@
 import { NextResponse, type NextRequest } from "next/server";
-import { defaultLocale, isLocale, locales } from "@/lib/i18n";
+import { defaultLocale, isLocale } from "@/lib/i18n";
 import { SESSION_COOKIE, readSession } from "@/lib/crm/session";
 
 /**
  * - /crm: privado. Sin sesión válida se redirige al login (las páginas y acciones
  *   vuelven a verificar la sesión; esto solo evita servir la interfaz a extraños).
- * - Resto: redirige "/" (y cualquier ruta sin prefijo de idioma) a /es o /en
- *   según el idioma preferido del navegador.
+ * - Resto: redirige "/" (y cualquier ruta sin prefijo de idioma) al idioma por
+ *   defecto (inglés). El español sigue disponible en /es desde el botón de idioma.
  */
 export async function proxy(request: NextRequest) {
   const { pathname } = request.nextUrl;
@@ -22,15 +22,8 @@ export async function proxy(request: NextRequest) {
   const first = pathname.split("/")[1] ?? "";
   if (isLocale(first)) return NextResponse.next();
 
-  const accept = request.headers.get("accept-language") ?? "";
-  const preferred = accept
-    .toLowerCase()
-    .split(",")
-    .map((part) => part.trim().slice(0, 2))
-    .find((code) => (locales as readonly string[]).includes(code));
-
   const url = request.nextUrl.clone();
-  url.pathname = `/${preferred ?? defaultLocale}${pathname === "/" ? "" : pathname}`;
+  url.pathname = `/${defaultLocale}${pathname === "/" ? "" : pathname}`;
   return NextResponse.redirect(url);
 }
 

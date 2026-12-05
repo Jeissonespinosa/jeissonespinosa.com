@@ -1,5 +1,6 @@
 import type { Site } from "@/content/site";
 import SectionHeader from "./ui/SectionHeader";
+import RepelTags from "./ui/RepelTags";
 
 export default function Services({ site }: { site: Site }) {
   return (
@@ -24,16 +25,11 @@ export default function Services({ site }: { site: Site }) {
               <p className="max-w-md text-base leading-relaxed text-muted transition-colors duration-500 group-hover:text-fg md:col-span-5 md:col-start-5">
                 {s.description}
               </p>
-              <ul className="flex flex-wrap content-start items-start gap-2 md:col-span-3 md:col-start-10 md:justify-end">
-                {s.tags.map((t) => (
-                  <li
-                    key={t}
-                    className="rounded-full border border-line px-3 py-1 text-xs text-muted transition-colors duration-500 group-hover:border-fg/40 group-hover:text-fg"
-                  >
-                    {t}
-                  </li>
-                ))}
-              </ul>
+              <RepelTags
+                tags={s.tags}
+                className="flex flex-wrap content-start items-start gap-2 md:col-span-3 md:col-start-10 md:justify-end"
+                itemClassName="rounded-full border border-line px-3 py-1 text-xs text-muted transition-colors duration-500 group-hover:border-fg/40 group-hover:text-fg"
+              />
             </div>
           </li>
         ))}

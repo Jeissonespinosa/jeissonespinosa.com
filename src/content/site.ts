@@ -116,11 +116,6 @@ const projectBase = {
     domain: "lawwork.co",
     image: "/projects/lawwork.jpg",
   },
-  grandRiver: {
-    href: "https://grandriverclothing.com/",
-    domain: "grandriverclothing.com",
-    image: "/projects/grandriver.jpg",
-  },
   passGallery: {
     href: "https://passgallery.com/",
     domain: "passgallery.com",
@@ -132,10 +127,10 @@ const projectBase = {
 /* ESPAÑOL                                                             */
 /* ------------------------------------------------------------------ */
 const es: Content = {
-  role: "Diseñador de producto & Desarrollador web",
+  role: "Forward Deployed Engineer · Agentes de IA",
   intro:
-    "Diseño y construyo sitios web, productos digitales y automatizaciones con IA para negocios que quieren crecer.",
-  availability: "Disponible para nuevos proyectos",
+    "Me integro con los equipos, convierto problemas de negocio ambiguos en agentes de IA, integraciones y software a medida, y los llevo a producción.",
+  availability: "Abierto a roles de Forward Deployed Engineer",
   nav: [
     { label: "Servicios", href: "#servicios" },
     { label: "Sobre mí", href: "#sobre-mi" },
@@ -155,43 +150,44 @@ const es: Content = {
     close: "Cerrar",
   },
   stats: [
-    "5+ años de experiencia",
-    "100% enfoque en resultados",
+    "5+ años llevando productos a producción",
+    "Agentes de IA",
     "n8n",
-    "Agentes de automatización con IA",
-    "Diseño",
-    "Desarrollo",
-    "IA",
-    "Vercel",
     "Claude",
-    "Next.js · Webflow",
+    "React · TypeScript · Node.js",
+    "APIs y webhooks",
+    "CRMs a medida",
+    "Next.js",
+    "Vercel",
+    "Del discovery a producción",
   ],
   sections: {
     services: {
       label: "Servicios",
       title: ["Lo que hago"],
       aside:
-        "Diseño, desarrollo y automatizo productos digitales que ayudan a los negocios a vender más y operar mejor.",
+        "Del discovery a producción: entiendo el problema con quienes lo viven, construyo la solución y me hago cargo de que funcione.",
     },
     work: {
       label: "Proyectos",
       title: ["Trabajo", "seleccionado"],
       aside:
-        "Una selección de sitios y productos en producción, construidos para marcas de Colombia y Estados Unidos.",
+        "Productos y sitios en producción, construidos para empresas de Estados Unidos y Colombia.",
     },
     experience: {
       label: "Trayectoria",
       title: ["Mi", "experiencia"],
-      aside: "Automatización, desarrollo web, producto, datos y cerca de 8 años en los mercados financieros.",
+      aside:
+        "Automatización con IA, desarrollo full-stack, producto, datos y cerca de 8 años en los mercados financieros.",
     },
   },
   services: [
     {
       number: "01",
       kicker: "Alto impacto",
-      title: "IA y automatización",
+      title: "Agentes de IA y automatización",
       description:
-        "Agentes y flujos automatizados que atienden clientes, califican leads, generan contenido y eliminan trabajo manual repetitivo dentro de tu operación.",
+        "Agentes autónomos y conversacionales que atienden clientes, califican leads y ejecutan acciones reales dentro de tus sistemas. Diseño de prompts, herramientas y flujos de decisión, iterados contra métricas de producción.",
       tags: [
         "Claude Code",
         "Software de automatización",
@@ -202,14 +198,22 @@ const es: Content = {
     },
     {
       number: "02",
-      kicker: "Presencia digital",
-      title: "Diseño y desarrollo web",
+      kicker: "Hecho a la medida",
+      title: "CRMs y software a medida",
       description:
-        "Sitios rápidos, con animaciones cuidadas y optimizados para SEO y conversión. Diseñados para representar tu marca y convertir visitas en clientes.",
-      tags: ["Claude Code", "Node.js", "Tailwind", "GSAP", "API", "Integración de software"],
+        "CRMs, herramientas internas y software a medida diseñados alrededor de cómo trabaja tu equipo, no al revés. Del modelo de datos a la interfaz, desplegado y con un solo responsable de punta a punta.",
+      tags: ["React", "TypeScript", "Node.js", "PostgreSQL", "CRM a medida", "Herramientas internas"],
     },
     {
       number: "03",
+      kicker: "Full-stack",
+      title: "Desarrollo web e integraciones",
+      description:
+        "Aplicaciones y sitios rápidos conectados a los sistemas que ya usas: APIs REST, webhooks, CRMs y pasarelas de pago. Código limpio, pensado para mantenerse.",
+      tags: ["Claude Code", "Next.js", "Tailwind", "GSAP", "APIs REST", "Webhooks"],
+    },
+    {
+      number: "04",
       kicker: "Ventas en línea",
       title: "E-commerce",
       description:
@@ -221,9 +225,30 @@ const es: Content = {
     label: "Sobre mí",
     title: ["Tecnología", "con criterio"],
     statement:
-      "Diseñador. Desarrollador. Constructor. Resuelvo problemas de negocio con diseño, código e inteligencia artificial. Combino visión de producto con ejecución técnica para que cada cosa que construyo genere resultados medibles desde la primera semana.",
+      "Ingeniero. Constructor. Traductor. Me siento dentro del problema del negocio, no al lado. Pregunto por qué antes de cómo, convierto necesidades ambiguas en arquitecturas simples y entrego agentes de IA, integraciones y software a medida que resisten producción. Me hago cargo del resultado de punta a punta: desde la primera llamada de discovery hasta las métricas después del lanzamiento.",
   },
   projects: [
+    {
+      ...projectBase.passGallery,
+      title: "Pass Gallery",
+      category: "Sitio web · Webflow",
+      description:
+        "Sitio de marketing para una plataforma de galerías y venta de impresiones para fotógrafos profesionales.",
+    },
+    {
+      ...projectBase.tropicert,
+      title: "TropiCert",
+      category: "Plataforma · Next.js",
+      description:
+        "Organismo de certificación agropecuaria. Sitio corporativo con portal de operadores, documentos y solicitud de certificación en línea.",
+    },
+    {
+      ...projectBase.cdaSumapaz,
+      title: "CDA del Sumapaz",
+      category: "Sitio web · Next.js",
+      description:
+        "Centro de diagnóstico automotor en Fusagasugá. Agenda de turnos en línea, contacto por WhatsApp y blog optimizado para búsquedas locales.",
+    },
     {
       ...projectBase.spanishStory,
       title: "The Spanish Story Channel",
@@ -237,34 +262,6 @@ const es: Content = {
       category: "Sitio web · Webflow",
       description:
         "Firma de abogados especialistas en derecho corporativo. Sitio editorial con blog y catálogo de servicios legales.",
-    },
-    {
-      ...projectBase.cdaSumapaz,
-      title: "CDA del Sumapaz",
-      category: "Sitio web · Next.js",
-      description:
-        "Centro de diagnóstico automotor en Fusagasugá. Agenda de turnos en línea, contacto por WhatsApp y blog optimizado para búsquedas locales.",
-    },
-    {
-      ...projectBase.grandRiver,
-      title: "Grand River Clothing",
-      category: "E-commerce · Shopify",
-      description:
-        "Tienda en línea de jeans para hombre y mujer en Estados Unidos, con colecciones, reseñas y programa de descuentos.",
-    },
-    {
-      ...projectBase.tropicert,
-      title: "TropiCert",
-      category: "Plataforma · Next.js",
-      description:
-        "Organismo de certificación agropecuaria. Sitio corporativo con portal de operadores, documentos y solicitud de certificación en línea.",
-    },
-    {
-      ...projectBase.passGallery,
-      title: "Pass Gallery",
-      category: "Sitio web · Webflow",
-      description:
-        "Sitio de marketing para una plataforma de galerías y venta de impresiones para fotógrafos profesionales.",
     },
   ],
   experience: [
@@ -334,9 +331,9 @@ const es: Content = {
   ],
   contact: {
     label: "Contacto",
-    title: ["Hablemos", "de tu proyecto"],
+    title: ["Hablemos", "de lo que sigue"],
     subtitle:
-      "¿Tienes una idea, un sitio que necesita mejorar o un proceso que quieres automatizar? Escríbeme y lo revisamos juntos.",
+      "¿Buscas un Forward Deployed Engineer, o tienes un problema de negocio que necesita un agente, una integración o software a medida en producción? Escríbeme.",
     copyEmail: "Copiar email",
     copied: "¡Copiado!",
     linkedin: "LinkedIn",
@@ -347,10 +344,10 @@ const es: Content = {
 /* ENGLISH                                                             */
 /* ------------------------------------------------------------------ */
 const en: Content = {
-  role: "Product Designer & Web Developer",
+  role: "Forward Deployed Engineer · AI Agents",
   intro:
-    "I design and build websites, digital products and AI automations for businesses that want to grow.",
-  availability: "Available for new projects",
+    "I embed with teams, turn ambiguous business problems into AI agents, integrations and custom software, and ship them to production.",
+  availability: "Open to Forward Deployed Engineer roles",
   nav: [
     { label: "Services", href: "#servicios" },
     { label: "About", href: "#sobre-mi" },
@@ -370,43 +367,43 @@ const en: Content = {
     close: "Close",
   },
   stats: [
-    "5+ years of experience",
-    "100% focused on results",
+    "5+ years shipping to production",
+    "AI agents",
     "n8n",
-    "AI automation agents",
-    "Design",
-    "Development",
-    "AI",
-    "Vercel",
     "Claude",
-    "Next.js · Webflow",
+    "React · TypeScript · Node.js",
+    "APIs & webhooks",
+    "Custom CRMs",
+    "Next.js",
+    "Vercel",
+    "Discovery to production",
   ],
   sections: {
     services: {
       label: "Services",
       title: ["What I do"],
       aside:
-        "I design, build and automate digital products that help businesses sell more and run smoother.",
+        "From discovery to production: I scope the problem with the people who live it, build the solution and own how it runs.",
     },
     work: {
       label: "Work",
       title: ["Selected", "projects"],
-      aside:
-        "A selection of live sites and products built for brands in Colombia and the United States.",
+      aside: "Live products and sites built for companies in the United States and Colombia.",
     },
     experience: {
       label: "Career",
       title: ["My", "experience"],
-      aside: "Automation, web development, product, data and about 8 years in the financial markets.",
+      aside:
+        "AI automation, full-stack development, product, data and about 8 years in the financial markets.",
     },
   },
   services: [
     {
       number: "01",
       kicker: "High impact",
-      title: "AI & automation",
+      title: "AI agents & automation",
       description:
-        "Agents and automated workflows that serve customers, qualify leads, generate content and remove repetitive manual work from your operation.",
+        "Autonomous and conversational agents that serve customers, qualify leads and take real actions inside your systems. Prompts, tools and decision flows, iterated against production metrics.",
       tags: [
         "Claude Code",
         "Automation software",
@@ -417,14 +414,22 @@ const en: Content = {
     },
     {
       number: "02",
-      kicker: "Digital presence",
-      title: "Web design & development",
+      kicker: "Built to fit",
+      title: "Custom CRMs & software",
       description:
-        "Fast websites with polished animations, optimized for SEO and conversion. Built to represent your brand and turn visitors into clients.",
-      tags: ["Claude Code", "Node.js", "Tailwind", "GSAP", "API", "Software integration"],
+        "CRMs, internal tools and custom software designed around how your team actually works, not the other way around. From data model to interface, deployed and owned end to end.",
+      tags: ["React", "TypeScript", "Node.js", "PostgreSQL", "Custom CRM", "Internal tools"],
     },
     {
       number: "03",
+      kicker: "Full-stack",
+      title: "Web development & integrations",
+      description:
+        "Fast apps and websites wired into the systems you already run: REST APIs, webhooks, CRMs and payment gateways. Clean code, built to be maintained.",
+      tags: ["Claude Code", "Next.js", "Tailwind", "GSAP", "REST APIs", "Webhooks"],
+    },
+    {
+      number: "04",
       kicker: "Online sales",
       title: "E-commerce",
       description:
@@ -436,9 +441,30 @@ const en: Content = {
     label: "About me",
     title: ["Technology", "with judgment"],
     statement:
-      "Designer. Developer. Builder. I solve business problems with design, code and artificial intelligence. I combine product vision with technical execution so that everything I build delivers measurable results from week one.",
+      "Engineer. Builder. Translator. I sit inside the business problem, not next to it. I ask why before how, turn ambiguous needs into simple architectures, and ship AI agents, integrations and custom software that hold up in production. I own the outcome end to end, from the first discovery call to the metrics after launch.",
   },
   projects: [
+    {
+      ...projectBase.passGallery,
+      title: "Pass Gallery",
+      category: "Website · Webflow",
+      description:
+        "Marketing site for a gallery-sharing and print-sales platform built for professional photographers.",
+    },
+    {
+      ...projectBase.tropicert,
+      title: "TropiCert",
+      category: "Platform · Next.js",
+      description:
+        "Agricultural certification body. Corporate site with an operators portal, document center and online certification requests.",
+    },
+    {
+      ...projectBase.cdaSumapaz,
+      title: "CDA del Sumapaz",
+      category: "Website · Next.js",
+      description:
+        "Vehicle inspection center in Fusagasugá. Online appointment booking, WhatsApp contact and a blog optimized for local search.",
+    },
     {
       ...projectBase.spanishStory,
       title: "The Spanish Story Channel",
@@ -452,34 +478,6 @@ const en: Content = {
       category: "Website · Webflow",
       description:
         "Corporate law firm. Editorial website with a blog and a catalog of legal services.",
-    },
-    {
-      ...projectBase.cdaSumapaz,
-      title: "CDA del Sumapaz",
-      category: "Website · Next.js",
-      description:
-        "Vehicle inspection center in Fusagasugá. Online appointment booking, WhatsApp contact and a blog optimized for local search.",
-    },
-    {
-      ...projectBase.grandRiver,
-      title: "Grand River Clothing",
-      category: "E-commerce · Shopify",
-      description:
-        "Online store for men's and women's jeans in the United States, with collections, reviews and a discount program.",
-    },
-    {
-      ...projectBase.tropicert,
-      title: "TropiCert",
-      category: "Platform · Next.js",
-      description:
-        "Agricultural certification body. Corporate site with an operators portal, document center and online certification requests.",
-    },
-    {
-      ...projectBase.passGallery,
-      title: "Pass Gallery",
-      category: "Website · Webflow",
-      description:
-        "Marketing site for a gallery-sharing and print-sales platform built for professional photographers.",
     },
   ],
   experience: [
@@ -549,9 +547,9 @@ const en: Content = {
   ],
   contact: {
     label: "Contact",
-    title: ["Let's talk", "about your project"],
+    title: ["Let's talk", "about what's next"],
     subtitle:
-      "Have an idea, a site that needs work, or a process you want to automate? Send me a message and let's look at it together.",
+      "Hiring a Forward Deployed Engineer, or have a business problem that needs an agent, an integration or custom software in production? Send me a message.",
     copyEmail: "Copy email",
     copied: "Copied!",
     linkedin: "LinkedIn",

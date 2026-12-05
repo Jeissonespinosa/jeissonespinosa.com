@@ -58,7 +58,6 @@ export default function Preloader({ site }: { site: Site }) {
     >
       <div className="flex items-center justify-between text-xs uppercase tracking-[0.2em] text-muted">
         <span>{site.role}</span>
-        <span>{site.country}</span>
       </div>
       <div className="flex items-end justify-between gap-6">
         <h2 className="display text-[clamp(2.5rem,9vw,8rem)]">

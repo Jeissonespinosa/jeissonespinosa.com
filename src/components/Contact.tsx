@@ -3,11 +3,8 @@
 import type { Site } from "@/content/site";
 import { scrollToTarget } from "@/lib/lenis";
 import ContactActions from "./ContactActions";
-import Clock from "./ui/Clock";
 
 export default function Contact({ site }: { site: Site }) {
-  const year = new Date().getFullYear();
-
   return (
     <footer id="contacto" className="relative overflow-hidden px-6 pt-28 md:px-10 md:pt-40">
       <div
@@ -38,10 +35,6 @@ export default function Contact({ site }: { site: Site }) {
       <div className="mt-28 flex flex-wrap items-end justify-between gap-8 border-t border-line pb-28 pt-8 text-xs uppercase tracking-[0.18em] text-muted md:pb-8">
         <div className="flex flex-col gap-1">
           <span className="text-fg">{site.name}</span>
-          <span>
-            © {year} · {site.country}
-          </span>
-          <Clock />
         </div>
         <ul className="flex flex-wrap gap-5">
           {site.socials.map((s) => (
