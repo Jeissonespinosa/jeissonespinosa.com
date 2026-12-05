@@ -317,6 +317,15 @@ const es: Content = {
   ],
   experience: [
     {
+      role: "AI Automation & Custom Software Builder",
+      company: "Independiente",
+      period: "Jul 2026 – Actualidad",
+      location: "Remoto",
+      description:
+        "Diseño, construyo y despliego automatizaciones con IA y software a medida para mis propios clientes (TropiCert, The Spanish Story Channel, LawWork, CDA del Sumapaz). Soy responsable de todo: discovery, construcción, pruebas, entrega y operación.",
+      tags: ["Agentes de IA", "CRMs a medida", "n8n", "Claude Code"],
+    },
+    {
       role: "Business Automation Specialist IA",
       company: "Pass Gallery",
       period: "Mar 2026 – Oct 2026",
@@ -575,6 +584,15 @@ const en: Content = {
     },
   ],
   experience: [
+    {
+      role: "AI Automation & Custom Software Builder",
+      company: "Independent",
+      period: "Jul 2026 – Present",
+      location: "Remote",
+      description:
+        "I design, build and deploy AI automations and custom software for my own clients (TropiCert, The Spanish Story Channel, LawWork, CDA del Sumapaz). I own every step: discovery, build, testing, delivery and day-to-day operation.",
+      tags: ["AI agents", "Custom CRMs", "n8n", "Claude Code"],
+    },
     {
       role: "Business Automation Specialist AI",
       company: "Pass Gallery",
