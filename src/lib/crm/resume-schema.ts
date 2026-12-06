@@ -153,6 +153,9 @@ export function defaultResume(label = "AI Agents & Automation Builder"): ResumeD
       { institution: "Platzi", area: "Digital Marketing", start: "2020", end: "Present" },
       { institution: "Platzi", area: "Digital Advertising", start: "Sep 2020", end: "Jun 2021" },
     ],
-    languages: [{ language: "Spanish", fluency: "Native" }],
+    languages: [
+      { language: "Spanish", fluency: "Native" },
+      { language: "English", fluency: "C1" },
+    ],
   };
 }

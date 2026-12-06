@@ -1,0 +1,181 @@
+import type { Metadata } from "next";
+import Link from "next/link";
+import { analyzeLeadsAction, setLeadStatusAction } from "@/app/crm/scan-actions";
+import ScanPanel from "@/components/crm/ScanPanel";
+import { ErrorNotice, PageTitle, firstParam, type PageSearchParams } from "@/components/crm/ui";
+import {
+  LEAD_STATUSES,
+  LEAD_STATUS_LABEL,
+  MIN_LEAD_FIT,
+  leadCounts,
+  listLeads,
+  type LeadStatus,
+} from "@/lib/crm/clients";
+
+export const metadata: Metadata = { title: "LinkedIn leads" };
+
+// Las acciones de esta página esperan a Apify y llaman a Claude.
+export const maxDuration = 300;
+
+const NEXT_STATUS: Record<LeadStatus, { status: LeadStatus; label: string }[]> = {
+  new: [
+    { status: "contacted", label: "Contacted" },
+    { status: "discarded", label: "Discard" },
+  ],
+  contacted: [
+    { status: "replied", label: "Replied" },
+    { status: "discarded", label: "Discard" },
+  ],
+  replied: [
+    { status: "won", label: "Won" },
+    { status: "discarded", label: "Discard" },
+  ],
+  won: [{ status: "replied", label: "Undo" }],
+  discarded: [{ status: "new", label: "Restore" }],
+};
+
+export default async function Page({ searchParams }: { searchParams: PageSearchParams }) {
+  const params = await searchParams;
+  const statusParam = firstParam(params.status);
+  const status: LeadStatus = LEAD_STATUSES.includes(statusParam as LeadStatus) ? (statusParam as LeadStatus) : "new";
+  const [leads, counts] = await Promise.all([listLeads(status), leadCounts()]);
+  const here = `/crm/clients/leads?status=${status}`;
+
+  return (
+    <>
+      <PageTitle title="LinkedIn leads">
+        {counts.pending > 0 && (
+          <form action={analyzeLeadsAction}>
+            <button type="submit" className="crm-btn">
+              Qualify {counts.pending} pending
+            </button>
+          </form>
+        )}
+      </PageTitle>
+      <ErrorNotice message={firstParam(params.e)} />
+
+      <div className="mb-6 flex flex-wrap gap-2">
+        {LEAD_STATUSES.map((value) => (
+          <Link
+            key={value}
+            href={`/crm/clients/leads?status=${value}`}
+            className={`rounded-full border px-3 py-1 text-xs whitespace-nowrap transition-colors ${
+              value === status ? "border-fg bg-fg text-bg" : "border-line text-muted hover:text-fg"
+            }`}
+          >
+            {LEAD_STATUS_LABEL[value]} · {counts[value]}
+          </Link>
+        ))}
+      </div>
+
+      <section className="mb-12">
+        <div className="crm-card overflow-x-auto">
+          {leads.length === 0 ? (
+            <p className="text-muted text-sm">No leads here yet.</p>
+          ) : (
+            <table className="crm-table">
+              <thead>
+                <tr>
+                  <th>Company</th>
+                  <th>Why now</th>
+                  <th>Contact</th>
+                  <th className="num">Fit</th>
+                  <th>
+                    <span className="sr-only">Actions</span>
+                  </th>
+                </tr>
+              </thead>
+              <tbody>
+                {leads.map((lead) => (
+                  <tr key={lead.id}>
+                    <td className="min-w-48 align-top">
+                      {lead.linkedin_url ? (
+                        <a href={lead.linkedin_url} target="_blank" rel="noreferrer" className="font-medium underline">
+                          {lead.company}
+                        </a>
+                      ) : (
+                        <span className="font-medium">{lead.company}</span>
+                      )}
+                      <span className="text-muted block text-xs">
+                        {[lead.industry, lead.employees ? `${lead.employees} employees` : null]
+                          .filter(Boolean)
+                          .join(" · ")}
+                      </span>
+                      {lead.website && (
+                        <a
+                          href={lead.website}
+                          target="_blank"
+                          rel="noreferrer"
+                          className="text-muted block text-xs underline"
+                        >
+                          {lead.website.replace(/^https?:\/\/(www\.)?/, "").replace(/\/$/, "")}
+                        </a>
+                      )}
+                    </td>
+                    <td className="min-w-72 align-top">
+                      {lead.signal_url ? (
+                        <a href={lead.signal_url} target="_blank" rel="noreferrer" className="underline">
+                          Hiring: {lead.signal}
+                        </a>
+                      ) : (
+                        <span>Hiring: {lead.signal}</span>
+                      )}
+                      {lead.angle && <span className="mt-1 block max-w-xl text-xs">{lead.angle}</span>}
+                      {lead.reason && <span className="text-muted mt-1 block max-w-xl text-xs">{lead.reason}</span>}
+                    </td>
+                    <td className="align-top whitespace-nowrap">
+                      {lead.contact_name ? (
+                        <>
+                          {lead.contact_url ? (
+                            <a href={lead.contact_url} target="_blank" rel="noreferrer" className="underline">
+                              {lead.contact_name}
+                            </a>
+                          ) : (
+                            lead.contact_name
+                          )}
+                          <span className="text-muted block max-w-56 truncate text-xs">{lead.contact_title}</span>
+                        </>
+                      ) : (
+                        <span className="text-muted">–</span>
+                      )}
+                    </td>
+                    <td
+                      className={`num align-top font-medium ${
+                        lead.fit === null ? "text-muted" : lead.fit >= 70 ? "text-accent" : ""
+                      }`}
+                    >
+                      {lead.fit ?? "–"}
+                    </td>
+                    <td className="num align-top">
+                      <div className="flex justify-end gap-1">
+                        {NEXT_STATUS[lead.status].map((next) => (
+                          <form key={next.status} action={setLeadStatusAction}>
+                            <input type="hidden" name="id" value={lead.id} />
+                            <input type="hidden" name="status" value={next.status} />
+                            <input type="hidden" name="back" value={here} />
+                            <button
+                              type="submit"
+                              className="crm-btn crm-btn-quiet"
+                              aria-label={`${next.label}: ${lead.company}`}
+                            >
+                              {next.label}
+                            </button>
+                          </form>
+                        ))}
+                      </div>
+                    </td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          )}
+        </div>
+      </section>
+
+      <ScanPanel
+        kind="clients"
+        hint={`Companies hiring for automation or AI roles have the need right now. Save searches for those roles; each scan turns the companies behind the postings into leads, scores them and drafts an opening line. Leads scoring below ${MIN_LEAD_FIT} go to Discarded.`}
+      />
+    </>
+  );
+}

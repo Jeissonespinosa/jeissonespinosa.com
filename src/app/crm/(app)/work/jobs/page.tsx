@@ -6,6 +6,7 @@ import {
   rematchJobsAction,
   setJobStatusAction,
 } from "@/app/crm/work-actions";
+import ScanPanel from "@/components/crm/ScanPanel";
 import { ErrorNotice, PageTitle, SectionTitle, firstParam, type PageSearchParams } from "@/components/crm/ui";
 import {
   JOB_STATUSES,
@@ -179,6 +180,11 @@ export default async function Page({ searchParams }: { searchParams: PageSearchP
         </div>
       </section>
 
+      <ScanPanel
+        kind="jobs"
+        hint="Save the searches you care about. Each scan reads them on LinkedIn through Apify, stores the new postings, scores them and matches a resume."
+      />
+
       <section className="mb-12">
         <SectionTitle>Add a job by hand</SectionTitle>
         <form action={addJobAction} className="crm-card grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
@@ -229,10 +235,10 @@ export default async function Page({ searchParams }: { searchParams: PageSearchP
       </section>
 
       <section>
-        <SectionTitle>Automatic import</SectionTitle>
+        <SectionTitle>Import from another tool</SectionTitle>
         <div className="crm-card text-muted space-y-3 text-sm">
           <p>
-            Your scraper (n8n + Apify) sends postings here and they are scored and matched to a resume on arrival.
+            Any other automation (n8n, a script) can also send postings here; they are scored and matched to a resume on arrival.
             Postings already in the list are skipped, and those scoring below {MIN_FIT} go straight to Discarded.
           </p>
           <p>

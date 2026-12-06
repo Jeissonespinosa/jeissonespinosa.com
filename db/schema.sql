@@ -111,3 +111,47 @@ create index if not exists jobs_status_idx on jobs (status, fit desc nulls last)
 
 -- Contenido de cada hoja de vida (formato JSON Resume, ver src/lib/crm/resume-schema.ts).
 alter table resumes add column if not exists data jsonb;
+
+-- Búsquedas de LinkedIn que alimentan Work (ofertas) y Clients (prospectos), y sus ejecuciones en Apify.
+create table if not exists searches (
+  id         serial primary key,
+  kind       text not null check (kind in ('jobs', 'clients')),
+  label      text not null,
+  url        text not null,
+  created_at timestamptz not null default now()
+);
+
+create table if not exists scans (
+  id         serial primary key,
+  kind       text not null check (kind in ('jobs', 'clients')),
+  run_id     text not null unique,
+  dataset_id text not null,
+  status     text not null default 'running' check (status in ('running', 'done', 'failed')),
+  found      int,
+  added      int,
+  created_at timestamptz not null default now()
+);
+
+-- Clients: empresas que publican vacantes de automatización o IA (señal de que tienen la necesidad).
+create table if not exists leads (
+  id            serial primary key,
+  dedupe_key    text not null unique,
+  company       text not null,
+  website       text,
+  linkedin_url  text,
+  industry      text,
+  employees     int,
+  about         text,
+  signal        text,
+  signal_url    text,
+  signal_detail text,
+  contact_name  text,
+  contact_title text,
+  contact_url   text,
+  fit           int check (fit between 0 and 100),
+  angle         text,
+  reason        text,
+  status        text not null default 'new' check (status in ('new', 'contacted', 'replied', 'won', 'discarded')),
+  created_at    timestamptz not null default now()
+);
+create index if not exists leads_status_idx on leads (status, fit desc nulls last);

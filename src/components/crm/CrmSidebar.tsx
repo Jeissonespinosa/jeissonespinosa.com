@@ -72,6 +72,18 @@ const tools: Tool[] = [
       </Icon>
     ),
   },
+  {
+    href: "/crm/clients",
+    label: "Clients",
+    icon: (
+      <Icon>
+        <circle cx="9" cy="9" r="3" />
+        <path d="M3.5 19c.6-2.8 2.8-4.2 5.5-4.2s4.900 1.400 5.500 4.200" />
+        <circle cx="17" cy="10" r="2.300" />
+        <path d="M16.500 14.900c2 .2 3.500 1.400 4 3.600" />
+      </Icon>
+    ),
+  },
 ];
 
 const itemBase =
