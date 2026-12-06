@@ -9,6 +9,7 @@ import {
 import { ErrorNotice, PageTitle, SectionTitle, firstParam, type PageSearchParams } from "@/components/crm/ui";
 import {
   JOB_STATUSES,
+  MIN_FIT,
   SEGMENTS,
   SEGMENT_LABEL,
   STATUS_LABEL,
@@ -232,7 +233,7 @@ export default async function Page({ searchParams }: { searchParams: PageSearchP
         <div className="crm-card text-muted space-y-3 text-sm">
           <p>
             Your scraper (n8n + Apify) sends postings here and they are scored and matched to a resume on arrival.
-            Postings already in the list are skipped.
+            Postings already in the list are skipped, and those scoring below {MIN_FIT} go straight to Discarded.
           </p>
           <p>
             <span className="text-fg">POST</span>{" "}

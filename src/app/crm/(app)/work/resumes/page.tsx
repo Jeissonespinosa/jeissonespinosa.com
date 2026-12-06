@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import Link from "next/link";
 import { archiveResumeAction, createResumeAction } from "@/app/crm/work-actions";
 import { ErrorNotice, PageTitle, SectionTitle, firstParam, type PageSearchParams } from "@/components/crm/ui";
 import { listResumes } from "@/lib/crm/work";
@@ -36,7 +37,11 @@ export default async function Page({ searchParams }: { searchParams: PageSearchP
               <tbody>
                 {resumes.map((resume) => (
                   <tr key={resume.id}>
-                    <td className="whitespace-nowrap font-medium">{resume.name}</td>
+                    <td className="whitespace-nowrap font-medium">
+                      <Link href={`/crm/work/resumes/${resume.id}`} className="underline">
+                        {resume.name}
+                      </Link>
+                    </td>
                     <td className="text-muted">{resume.focus}</td>
                     <td className="whitespace-nowrap">
                       {resume.url ? (
@@ -48,12 +53,17 @@ export default async function Page({ searchParams }: { searchParams: PageSearchP
                       )}
                     </td>
                     <td className="num">
+                      <div className="flex justify-end gap-1">
+                      <Link href={`/crm/work/resumes/${resume.id}`} className="crm-btn crm-btn-quiet">
+                        Preview and edit
+                      </Link>
                       <form action={archiveResumeAction}>
                         <input type="hidden" name="id" value={resume.id} />
                         <button type="submit" className="crm-btn crm-btn-quiet" aria-label={`Archive ${resume.name}`}>
                           Archive
                         </button>
                       </form>
+                      </div>
                     </td>
                   </tr>
                 ))}

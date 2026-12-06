@@ -11,6 +11,7 @@ import {
   archiveResume,
   createResume,
   resetAnalysis,
+  saveResumeData,
   setJobStatus,
   type JobStatus,
 } from "@/lib/crm/work";
@@ -52,6 +53,17 @@ export async function archiveResumeAction(form: FormData) {
   await mutate(RESUMES, async () => {
     const id = Number(text(form, "id"));
     if (Number.isInteger(id) && id > 0) await archiveResume(id);
+  });
+}
+
+export async function saveResumeAction(form: FormData) {
+  const id = Number(text(form, "id"));
+  const valid = Number.isInteger(id) && id > 0;
+  await mutate(valid ? `${RESUMES}/${id}` : RESUMES, async () => {
+    if (!valid) return;
+    // No se recorta el JSON: los espacios dentro de los textos son contenido.
+    const data = form.get("data");
+    await saveResumeData(id, typeof data === "string" ? data : "");
   });
 }
 

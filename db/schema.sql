@@ -108,3 +108,6 @@ create table if not exists jobs (
   created_at  timestamptz not null default now()
 );
 create index if not exists jobs_status_idx on jobs (status, fit desc nulls last);
+
+-- Contenido de cada hoja de vida (formato JSON Resume, ver src/lib/crm/resume-schema.ts).
+alter table resumes add column if not exists data jsonb;

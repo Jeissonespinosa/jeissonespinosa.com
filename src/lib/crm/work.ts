@@ -4,6 +4,7 @@ import { zodOutputFormat } from "@anthropic-ai/sdk/helpers/zod";
 import { z } from "zod";
 import { UserError } from "./data";
 import { db } from "./db";
+import { ResumeData, defaultResume } from "./resume-schema";
 
 /* ───────────── Types ───────────── */
 
@@ -75,11 +76,41 @@ export async function createResume(name: string, focus: string, url: string | nu
   if (!name) throw new UserError("Give the resume a name.");
   if (!focus) throw new UserError("Describe what kind of role this resume targets.");
   if (url && !/^https?:\/\//i.test(url)) throw new UserError("The link must start with http:// or https://.");
+  // Cada versión arranca con los datos del perfil y su nombre como titular; luego se ajusta en el editor.
+  const data = JSON.stringify(defaultResume(name));
   const rows = await db()`
-    insert into resumes (name, focus, url) values (${name}, ${focus}, ${url})
+    insert into resumes (name, focus, url, data) values (${name}, ${focus}, ${url}, ${data}::jsonb)
     on conflict (name) do nothing returning id
   `;
   if (rows.length === 0) throw new UserError(`There is already a resume called "${name}".`);
+}
+
+export type ResumeDetail = Resume & { data: ResumeData };
+
+export async function getResume(id: number): Promise<ResumeDetail | null> {
+  const rows = (await db()`
+    select id, name, focus, url, data from resumes where id = ${id} and not archived
+  `) as (Resume & { data: unknown })[];
+  if (rows.length === 0) return null;
+  // Las versiones creadas antes del editor no tienen contenido: se les da el punto de partida.
+  const parsed = ResumeData.safeParse(rows[0].data);
+  return { ...rows[0], data: parsed.success ? parsed.data : defaultResume(rows[0].name) };
+}
+
+/** Guarda el contenido de una versión a partir del JSON del editor. */
+export async function saveResumeData(id: number, json: string): Promise<void> {
+  let raw: unknown;
+  try {
+    raw = JSON.parse(json);
+  } catch {
+    throw new UserError("The resume content is not valid JSON. Check for a missing comma or quote.");
+  }
+  const parsed = ResumeData.safeParse(raw);
+  if (!parsed.success) {
+    const issue = parsed.error.issues[0];
+    throw new UserError(`Resume content: ${issue.path.join(".") || "root"}: ${issue.message}`);
+  }
+  await db()`update resumes set data = ${JSON.stringify(parsed.data)}::jsonb where id = ${id}`;
 }
 
 export async function archiveResume(id: number): Promise<void> {
@@ -180,6 +211,9 @@ Resumes available:
 ${list}`;
 }
 
+/** Postings scoring below this are moved to Discarded on analysis, so the list keeps the valuable ones. */
+export const MIN_FIT = 40;
+
 /**
  * Classifies the postings that have no segment yet. Returns how many were analyzed.
  * Kept small per run so it fits comfortably inside one function invocation.
@@ -223,7 +257,8 @@ export async function analyzePendingJobs(limit = 15): Promise<number> {
     const resume = resumes.find((r) => r.name.toLowerCase() === result.resume.trim().toLowerCase());
     const fit = Math.max(0, Math.min(100, Math.round(result.fit)));
     await sql`
-      update jobs set segment = ${result.segment}, fit = ${fit}, resume_id = ${resume?.id ?? null}, reason = ${result.reason}
+      update jobs set segment = ${result.segment}, fit = ${fit}, resume_id = ${resume?.id ?? null}, reason = ${result.reason},
+        status = case when status = 'new' and ${fit}::int < ${MIN_FIT}::int then 'discarded' else status end
       where id = ${job.id}
     `;
     analyzed += 1;
