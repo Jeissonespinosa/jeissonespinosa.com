@@ -17,6 +17,15 @@ export const LEAD_STATUS_LABEL: Record<LeadStatus, string> = {
   discarded: "Discarded",
 };
 
+/** Variantes de la prueba A/B de mensajes. */
+export const VARIANTS = ["a", "b"] as const;
+export type Variant = (typeof VARIANTS)[number];
+
+export const VARIANT_LABEL: Record<Variant, string> = {
+  a: "A · Their need",
+  b: "B · A result",
+};
+
 export type Lead = {
   id: number;
   company: string;
@@ -32,11 +41,15 @@ export type Lead = {
   fit: number | null;
   angle: string | null;
   reason: string | null;
+  location: string | null;
+  variant: Variant | null;
+  message: string | null;
   status: LeadStatus;
 };
 
 export type NewLead = {
   company: string;
+  location?: string | null;
   website?: string | null;
   linkedinUrl?: string | null;
   industry?: string | null;
@@ -55,7 +68,7 @@ export type NewLead = {
 export async function listLeads(status: LeadStatus): Promise<Lead[]> {
   return (await db()`
     select id, company, website, linkedin_url, industry, employees, signal, signal_url,
-           contact_name, contact_title, contact_url, fit, angle, reason, status
+           contact_name, contact_title, contact_url, fit, angle, reason, location, variant, message, status
     from leads where status = ${status}
     order by fit desc nulls last, created_at desc
     limit 300
@@ -90,16 +103,31 @@ export async function addLeads(leads: NewLead[]): Promise<number> {
     const key = (linkedinUrl ?? company).toLowerCase();
     const rows = await sql`
       insert into leads (dedupe_key, company, website, linkedin_url, industry, employees, about,
-                         signal, signal_url, signal_detail, contact_name, contact_title, contact_url)
+                         signal, signal_url, signal_detail, contact_name, contact_title, contact_url,
+                         location, variant)
       values (${key}, ${company}, ${lead.website || null}, ${linkedinUrl},
               ${lead.industry || null}, ${lead.employees ?? null}, ${lead.about || null},
               ${lead.signal || null}, ${lead.signalUrl || null}, ${lead.signalDetail || null},
-              ${lead.contactName || null}, ${lead.contactTitle || null}, ${cleanUrl(lead.contactUrl)})
+              ${lead.contactName || null}, ${lead.contactTitle || null}, ${cleanUrl(lead.contactUrl)},
+              ${lead.location || null}, case when random() < 0.5 then 'a' else 'b' end)
       on conflict (dedupe_key) do nothing returning id
     `;
     added += rows.length;
   }
   return added;
+}
+
+export type VariantStats = { variant: Variant; sent: number; replies: number };
+
+/** Mensajes enviados y respuestas por variante, para comparar cuál funciona mejor. */
+export async function variantStats(): Promise<VariantStats[]> {
+  const rows = (await db()`
+    select variant,
+           count(*) filter (where status in ('contacted', 'replied', 'won'))::int as sent,
+           count(*) filter (where status in ('replied', 'won'))::int as replies
+    from leads where variant is not null group by variant
+  `) as VariantStats[];
+  return VARIANTS.map((variant) => rows.find((row) => row.variant === variant) ?? { variant, sent: 0, replies: 0 });
 }
 
 export async function setLeadStatus(id: number, status: LeadStatus): Promise<void> {
@@ -113,7 +141,7 @@ export const MIN_LEAD_FIT = 40;
 
 const Qualification = z.object({
   fit: z.number().int().describe("0-100: how likely this company is to hire an independent builder for this need"),
-  angle: z.string().describe("One or two sentences he could open an outreach message with, tied to their posting"),
+  message: z.string().describe("The outreach message, ready to send, written in the style asked for this lead"),
   reason: z.string().describe("One or two sentences explaining the score"),
 });
 
@@ -125,18 +153,25 @@ Each lead is a company that published a job posting. The posting is evidence of 
 
 Return:
 - fit: 0-100. Score honestly, because he will skip low scores. Higher when the company is small or mid-size, the posting describes work he has already delivered, and there is a named person to contact. Lower for staffing agencies and recruiters posting for someone else, large enterprises with procurement, roles that need on-site presence, clearance or a stack he does not use, and postings that are really for a full team.
-- angle: one or two sentences he could open a message with. Refer to what their posting says they need and to the most relevant thing he has built. Plain and specific, no flattery.
-- reason: one or two sentences on why this score.`;
+- message: the first message he will send on LinkedIn to the person who posted, or to the company if no person is named. Under 300 characters so it fits a connection note. Write it in Spanish when the company is in Latin America or the posting is in Spanish, otherwise in English. First person, plain and specific, no flattery, no exclamation marks, no links, no offer to "hop on a call". End with one easy question. Each lead states which style to use:
+  - Style A (their need): open with what their posting says they need and say he builds exactly that as an independent contractor.
+  - Style B (a result): open with the one past project of his closest to their business and what it does for that client, then connect it to them.
+- reason: one or two sentences on why this score.
+
+Company size: his best clients have between 10 and 200 employees. Score companies outside that range lower.`;
 
 export async function analyzePendingLeads(limit = 8): Promise<number> {
   const sql = db();
   const pending = (await sql`
-    select id, company, industry, employees, about, signal, signal_detail, contact_name, contact_title from leads
+    select id, company, location, variant, industry, employees, about, signal, signal_detail, contact_name, contact_title
+    from leads
     where fit is null and status <> 'discarded'
     order by created_at desc limit ${limit}
   `) as {
     id: number;
     company: string;
+    location: string | null;
+    variant: Variant | null;
     industry: string | null;
     employees: number | null;
     about: string | null;
@@ -151,7 +186,9 @@ export async function analyzePendingLeads(limit = 8): Promise<number> {
   let analyzed = 0;
   for (const lead of pending) {
     const content = [
+      `Message style: ${lead.variant === "b" ? "B (a result)" : "A (their need)"}`,
       `Company: ${lead.company}`,
+      `Location of the posting: ${lead.location ?? "unknown"}`,
       `Industry: ${lead.industry ?? "unknown"}`,
       `Employees: ${lead.employees ?? "unknown"}`,
       `About the company:\n${lead.about ?? "(not available)"}`,
@@ -175,7 +212,7 @@ export async function analyzePendingLeads(limit = 8): Promise<number> {
     }
     const fit = Math.max(0, Math.min(100, Math.round(result.fit)));
     await sql`
-      update leads set fit = ${fit}, angle = ${result.angle}, reason = ${result.reason},
+      update leads set fit = ${fit}, message = ${result.message}, variant = coalesce(variant, 'a'), reason = ${result.reason},
         status = case when status = 'new' and ${fit}::int < ${MIN_LEAD_FIT}::int then 'discarded' else status end
       where id = ${lead.id}
     `;

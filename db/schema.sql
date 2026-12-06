@@ -155,3 +155,8 @@ create table if not exists leads (
   created_at    timestamptz not null default now()
 );
 create index if not exists leads_status_idx on leads (status, fit desc nulls last);
+
+-- Prueba A/B de mensajes: cada prospecto recibe una variante al entrar y un mensaje redactado en ese estilo.
+alter table leads add column if not exists location text;
+alter table leads add column if not exists variant text check (variant in ('a', 'b'));
+alter table leads add column if not exists message text;

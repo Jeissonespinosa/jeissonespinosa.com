@@ -102,6 +102,7 @@ function toLead(item: Item): NewLead | null {
   const employees = Number(item.companyEmployeesCount);
   return {
     company,
+    location: str(item, "location"),
     website: str(item, "companyWebsite"),
     linkedinUrl: str(item, "companyLinkedinUrl"),
     industry: str(item, "industries"),

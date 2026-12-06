@@ -1,14 +1,17 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { analyzeLeadsAction, setLeadStatusAction } from "@/app/crm/scan-actions";
+import CopyButton from "@/components/crm/CopyButton";
 import ScanPanel from "@/components/crm/ScanPanel";
 import { ErrorNotice, PageTitle, firstParam, type PageSearchParams } from "@/components/crm/ui";
 import {
   LEAD_STATUSES,
   LEAD_STATUS_LABEL,
   MIN_LEAD_FIT,
+  VARIANT_LABEL,
   leadCounts,
   listLeads,
+  variantStats,
   type LeadStatus,
 } from "@/lib/crm/clients";
 
@@ -38,7 +41,7 @@ export default async function Page({ searchParams }: { searchParams: PageSearchP
   const params = await searchParams;
   const statusParam = firstParam(params.status);
   const status: LeadStatus = LEAD_STATUSES.includes(statusParam as LeadStatus) ? (statusParam as LeadStatus) : "new";
-  const [leads, counts] = await Promise.all([listLeads(status), leadCounts()]);
+  const [leads, counts, stats] = await Promise.all([listLeads(status), leadCounts(), variantStats()]);
   const here = `/crm/clients/leads?status=${status}`;
 
   return (
@@ -53,6 +56,20 @@ export default async function Page({ searchParams }: { searchParams: PageSearchP
         )}
       </PageTitle>
       <ErrorNotice message={firstParam(params.e)} />
+
+      <div className="mb-6 grid gap-4 sm:grid-cols-2">
+        {stats.map((row) => (
+          <div key={row.variant} className="crm-card">
+            <p className="crm-label">Message {VARIANT_LABEL[row.variant]}</p>
+            <p className="mt-1 text-2xl font-medium">
+              {row.sent > 0 ? `${Math.round((row.replies / row.sent) * 100)}%` : "–"}
+              <span className="text-muted ml-2 text-sm font-normal">
+                {row.replies} replies of {row.sent} sent
+              </span>
+            </p>
+          </div>
+        ))}
+      </div>
 
       <div className="mb-6 flex flex-wrap gap-2">
         {LEAD_STATUSES.map((value) => (
@@ -77,7 +94,7 @@ export default async function Page({ searchParams }: { searchParams: PageSearchP
               <thead>
                 <tr>
                   <th>Company</th>
-                  <th>Why now</th>
+                  <th>Why now and message</th>
                   <th>Contact</th>
                   <th className="num">Fit</th>
                   <th>
@@ -97,7 +114,7 @@ export default async function Page({ searchParams }: { searchParams: PageSearchP
                         <span className="font-medium">{lead.company}</span>
                       )}
                       <span className="text-muted block text-xs">
-                        {[lead.industry, lead.employees ? `${lead.employees} employees` : null]
+                        {[lead.location, lead.industry, lead.employees ? `${lead.employees} employees` : null]
                           .filter(Boolean)
                           .join(" · ")}
                       </span>
@@ -120,7 +137,19 @@ export default async function Page({ searchParams }: { searchParams: PageSearchP
                       ) : (
                         <span>Hiring: {lead.signal}</span>
                       )}
-                      {lead.angle && <span className="mt-1 block max-w-xl text-xs">{lead.angle}</span>}
+                      {(lead.message ?? lead.angle) && (
+                        <span className="border-line mt-2 block max-w-xl rounded-lg border p-2 text-xs">
+                          {lead.variant && (
+                            <span className="text-muted mb-1 block uppercase tracking-wide">
+                              Message {VARIANT_LABEL[lead.variant]}
+                            </span>
+                          )}
+                          {lead.message ?? lead.angle}
+                          <span className="mt-2 block">
+                            <CopyButton text={lead.message ?? lead.angle ?? ""} />
+                          </span>
+                        </span>
+                      )}
                       {lead.reason && <span className="text-muted mt-1 block max-w-xl text-xs">{lead.reason}</span>}
                     </td>
                     <td className="align-top whitespace-nowrap">
@@ -174,7 +203,7 @@ export default async function Page({ searchParams }: { searchParams: PageSearchP
 
       <ScanPanel
         kind="clients"
-        hint={`Companies hiring for automation or AI roles have the need right now. Save searches for those roles; each scan turns the companies behind the postings into leads, scores them and drafts an opening line. Leads scoring below ${MIN_LEAD_FIT} go to Discarded.`}
+        hint={`Companies hiring for automation or AI roles have the need right now. Save searches for those roles; each scan turns the companies behind the postings into leads, scores them and drafts a message in style A or B, assigned at random. Leads scoring below ${MIN_LEAD_FIT} go to Discarded.`}
       />
     </>
   );
