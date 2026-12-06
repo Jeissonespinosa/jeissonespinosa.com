@@ -16,6 +16,7 @@ export const common = {
   socials: [
     { label: "LinkedIn", href: "https://www.linkedin.com/in/jeissonespinosaproduct/" },
     { label: "GitHub", href: "https://github.com/Jeissonespinosa" },
+    { label: "WhatsApp", href: "https://wa.me/573208205197" },
   ],
 } as const;
 
@@ -131,6 +132,13 @@ const projectBase = {
     image: "/projects/lawwork.jpg",
     stack: ["Vercel", "n8n", "Supabase", "Claude Code"],
     detail: { image: "/projects/lawwork-contracts.jpg", alt: "LawWork contract generator" },
+  },
+  raizViva: {
+    href: "https://www.raizviva.com.co/",
+    domain: "raizviva.com.co",
+    image: "/projects/raizviva.jpg",
+    stack: ["Vercel", "Wompi", "Claude Code"],
+    detail: { image: "/projects/raizviva-crm.jpg", alt: "Raíz Viva CRM: products and inventory" },
   },
   passGallery: {
     href: "https://passgallery.com/",
@@ -317,6 +325,19 @@ const es: Content = {
         "Creación automática de contratos",
       ],
     },
+    {
+      ...projectBase.raizViva,
+      title: "Raíz Viva",
+      category: "Tienda en línea · Next.js",
+      description:
+        "Tienda en línea de suplementos de belleza y bienestar para mujeres. Sitio con catálogo, carrito y pagos en línea, y un CRM a medida para ventas, inventario y clientas.",
+      highlights: [
+        "Sitio web y tienda en línea",
+        "CRM a medida",
+        "Creación de contenido automatizada",
+        "Pasarela de pagos",
+      ],
+    },
   ],
   experience: [
     {
@@ -325,7 +346,7 @@ const es: Content = {
       period: "Jul 2026 – Actualidad",
       location: "Remoto",
       description:
-        "Diseño, construyo y despliego automatizaciones con IA y software a medida para mis propios clientes (TropiCert, The Spanish Story Channel, LawWork, CDA del Sumapaz). Soy responsable de todo: discovery, construcción, pruebas, entrega y operación.",
+        "Diseño, construyo y despliego automatizaciones con IA y software a medida para mis propios clientes (TropiCert, The Spanish Story Channel, LawWork, CDA del Sumapaz, Raíz Viva). Para Raíz Viva creé la tienda en línea, un CRM a medida, automatizaciones de creación de contenido y la pasarela de pagos. Soy responsable de todo: discovery, construcción, pruebas, entrega y operación.",
       tags: ["Agentes de IA", "CRMs a medida", "n8n", "Claude Code"],
     },
     {
@@ -585,6 +606,19 @@ const en: Content = {
         "Automated contract creation",
       ],
     },
+    {
+      ...projectBase.raizViva,
+      title: "Raíz Viva",
+      category: "Online store · Next.js",
+      description:
+        "Online store for women's beauty and wellness supplements. Website with catalog, cart and online payments, plus a custom CRM for sales, inventory and customers.",
+      highlights: [
+        "Website and online store",
+        "Custom CRM",
+        "Automated content creation",
+        "Payment gateway",
+      ],
+    },
   ],
   experience: [
     {
@@ -593,7 +627,7 @@ const en: Content = {
       period: "Jul 2026 – Present",
       location: "Remote",
       description:
-        "I design, build and deploy AI automations and custom software for my own clients (TropiCert, The Spanish Story Channel, LawWork, CDA del Sumapaz). I own every step: discovery, build, testing, delivery and day-to-day operation.",
+        "I design, build and deploy AI automations and custom software for my own clients (TropiCert, The Spanish Story Channel, LawWork, CDA del Sumapaz, Raíz Viva). For Raíz Viva I built the online store, a custom CRM, content creation automations and the payment gateway. I own every step: discovery, build, testing, delivery and day-to-day operation.",
       tags: ["AI agents", "Custom CRMs", "n8n", "Claude Code"],
     },
     {

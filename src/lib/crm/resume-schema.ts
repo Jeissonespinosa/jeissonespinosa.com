@@ -63,7 +63,7 @@ export function defaultResume(label = "AI Agents & Automation Builder"): ResumeD
       name: "Jeisson Espinosa",
       label,
       email: "jeissonespinosar@gmail.com",
-      phone: "",
+      phone: "+57 320 820 5197",
       location: "Bogotá, Colombia · Remote",
       website: "jeissonespinosa.com",
       linkedin: "linkedin.com/in/jeissonespinosaproduct",
@@ -88,6 +88,7 @@ export function defaultResume(label = "AI Agents & Automation Builder"): ResumeD
           "TropiCert: redesigned the website and built a custom CRM that tracks every certification file, with automated client onboarding, email reminders and document review.",
           "The Spanish Story Channel: automated a YouTube channel end to end, from story writing, images, video, voice and subtitles to Shorts, uploads and metrics analysis.",
           "LawWork: built a custom CRM with automated client requests, notifications and contract creation.",
+          "Raíz Viva: built the online store, a custom CRM for sales and inventory, content creation automations and the payment gateway.",
         ],
       },
       {

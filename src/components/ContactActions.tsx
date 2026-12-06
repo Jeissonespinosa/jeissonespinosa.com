@@ -16,6 +16,7 @@ export default function ContactActions({
 }) {
   const [copied, setCopied] = useState(false);
   const linkedin = site.socials.find((s) => s.label === "LinkedIn");
+  const whatsapp = site.socials.find((s) => s.label === "WhatsApp");
 
   const copy = async () => {
     try {
@@ -35,6 +36,12 @@ export default function ContactActions({
         <Button onClick={copy} className={size} aria-live="polite">
           {copied ? site.contact.copied : site.contact.copyEmail}
         </Button>
+      )}
+      {whatsapp && (
+        <ButtonLink href={whatsapp.href} target="_blank" rel="noreferrer" variant="outline" className={size}>
+          WhatsApp
+          <span aria-hidden>↗</span>
+        </ButtonLink>
       )}
       {linkedin && (
         <ButtonLink
