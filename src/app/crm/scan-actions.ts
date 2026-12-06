@@ -5,7 +5,7 @@ import { redirect } from "next/navigation";
 import { requireSession } from "@/lib/crm/auth";
 import { LEAD_STATUSES, analyzePendingLeads, setLeadStatus, type LeadStatus } from "@/lib/crm/clients";
 import { UserError } from "@/lib/crm/data";
-import { POSTED, SCAN_KINDS, createSearch, deleteSearch, runScan, type Posted, type ScanKind } from "@/lib/crm/scan";
+import { POSTED, SCAN_KINDS, addSuggestedSearches, createSearch, deleteSearch, runScan, type Posted, type ScanKind } from "@/lib/crm/scan";
 
 const HOME: Record<ScanKind, string> = { jobs: "/crm/work/jobs", clients: "/crm/clients/leads" };
 
@@ -44,6 +44,10 @@ export async function createSearchAction(form: FormData) {
       url: text(form, "url"),
     });
   });
+}
+
+export async function addSuggestedSearchesAction() {
+  await mutate(HOME.clients, addSuggestedSearches);
 }
 
 export async function deleteSearchAction(form: FormData) {

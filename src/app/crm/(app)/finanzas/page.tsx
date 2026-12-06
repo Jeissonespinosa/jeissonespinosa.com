@@ -52,7 +52,9 @@ export default async function DashboardPage({ searchParams }: { searchParams: Pa
             <span>
               Goal {money(worth.goalUsd, "USD")} · <span className="text-accent">{percent(worth.progress, 2)}</span>
             </span>
-            <span className="text-muted">{money(remainingUsd, "USD")} to go</span>
+            <span className="text-muted">
+              {money(remainingUsd, "USD")} to go · then {money(worth.goalUsd * 10, "USD")}
+            </span>
           </div>
           <div
             role="progressbar"

@@ -55,8 +55,9 @@ export function parseEvolutionWebhook(body: unknown): IncomingMessage | null {
 }
 
 export function isOwner(number: string): boolean {
-  const owner = digits(process.env.WHATSAPP_OWNER_NUMBER ?? "");
-  return owner !== "" && owner === number;
+  // Admite varios números separados por coma.
+  const owners = (process.env.WHATSAPP_OWNER_NUMBER ?? "").split(",").map(digits).filter(Boolean);
+  return owners.includes(number);
 }
 
 export async function sendWhatsApp(number: string, text: string): Promise<void> {

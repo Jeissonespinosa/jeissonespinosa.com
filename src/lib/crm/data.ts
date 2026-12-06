@@ -327,13 +327,16 @@ export function netWorth(accounts: Account[], debts: Debt[], settings: Settings)
     (sum, d) => sum + Math.max(d.balance, 0) * (Math.pow(1 + d.rate_ea / 100, 1 / 12) - 1),
     0,
   );
+  // Al alcanzar la meta, la siguiente es diez veces mayor: 100.000 → 1.000.000 USD.
+  let goalUsd = settings.goal_usd;
+  while (netUsd >= goalUsd) goalUsd *= 10;
   return {
     liquidCop,
     debtCop,
     netCop,
     netUsd,
-    goalUsd: settings.goal_usd,
-    progress: Math.min(Math.max(netUsd / settings.goal_usd, 0), 1),
+    goalUsd,
+    progress: Math.min(Math.max(netUsd / goalUsd, 0), 1),
     monthlyInterestCop,
   };
 }

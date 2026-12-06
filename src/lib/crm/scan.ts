@@ -57,6 +57,29 @@ export async function createSearch(
   await db()`insert into searches (kind, label, url) values (${kind}, ${label}, ${url})`;
 }
 
+/** Búsquedas de partida para Clients: vacantes que delatan la necesidad en los mercados objetivo. */
+const SUGGESTED_CLIENT_SEARCHES: { keywords: string; location: string; posted: Posted }[] = [
+  ...["Panama", "Ecuador", "El Salvador"].flatMap((location) =>
+    ["automatización de procesos", "inteligencia artificial", "operaciones"].map((keywords) => ({
+      keywords,
+      location,
+      posted: "month" as const,
+    })),
+  ),
+  { keywords: "AI automation", location: "United States", posted: "week" },
+  { keywords: "bilingual operations", location: "United States", posted: "week" },
+];
+
+/** Guarda las búsquedas sugeridas que aún no existan. */
+export async function addSuggestedSearches(): Promise<void> {
+  const existing = new Set((await listSearches("clients")).map((search) => search.label));
+  for (const search of SUGGESTED_CLIENT_SEARCHES) {
+    if (!existing.has(`${search.keywords} · ${search.location}`)) {
+      await createSearch("clients", { ...search, url: "" });
+    }
+  }
+}
+
 export async function deleteSearch(id: number): Promise<void> {
   await db()`delete from searches where id = ${id}`;
 }

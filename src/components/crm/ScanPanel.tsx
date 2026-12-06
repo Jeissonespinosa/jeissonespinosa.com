@@ -1,4 +1,4 @@
-import { createSearchAction, deleteSearchAction, scanAction } from "@/app/crm/scan-actions";
+import { addSuggestedSearchesAction, createSearchAction, deleteSearchAction, scanAction } from "@/app/crm/scan-actions";
 import { latestScan, listSearches, type ScanKind } from "@/lib/crm/scan";
 import { SectionTitle } from "./ui";
 
@@ -21,12 +21,21 @@ export default async function ScanPanel({ kind, hint }: { kind: ScanKind; hint: 
                   ? "The last scan failed in Apify."
                   : hint}
           </p>
-          <form action={scanAction}>
-            <input type="hidden" name="kind" value={kind} />
-            <button type="submit" className="crm-btn" disabled={!running && searches.length === 0}>
-              {running ? "Check results" : "Scan now"}
-            </button>
-          </form>
+          <div className="flex flex-wrap gap-2">
+            {kind === "clients" && (
+              <form action={addSuggestedSearchesAction}>
+                <button type="submit" className="crm-btn crm-btn-quiet">
+                  Add suggested searches
+                </button>
+              </form>
+            )}
+            <form action={scanAction}>
+              <input type="hidden" name="kind" value={kind} />
+              <button type="submit" className="crm-btn" disabled={!running && searches.length === 0}>
+                {running ? "Check results" : "Scan now"}
+              </button>
+            </form>
+          </div>
         </div>
         {searches.length > 0 && (
           <ul className="mt-4">
