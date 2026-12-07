@@ -131,6 +131,7 @@ Rules:
 - Reorder and rephrase so what matches the posting comes first, using the posting's own wording where it describes the same thing he did.
 - Skills: keep only real skills from the base resume, most relevant first, in 3 or 4 groups.
 - Highlights: start with an action verb, one line each, at most 5 per entry and 2 for the oldest roles. Drop the ones irrelevant to this posting.
+- He has no engineering degree: never call him an engineer. In the headline use Builder, Developer or Specialist, even when the posting's title says Engineer.
 - Plain English, no first person pronouns in highlights, no buzzwords, no exclamation marks.`;
 
 /**

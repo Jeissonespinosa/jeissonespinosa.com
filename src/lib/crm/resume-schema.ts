@@ -66,7 +66,7 @@ export function defaultResume(label = "AI Agents & Automation Builder"): ResumeD
       phone: "+57 320 820 5197",
       location: "Bogotá, Colombia · Remote",
       website: "jeissonespinosa.com",
-      linkedin: "linkedin.com/in/jeissonespinosaproduct",
+      linkedin: "linkedin.com/in/jeissonespinosa-automation-ia",
       github: "github.com/Jeissonespinosa",
       summary:
         "I build AI agents, automations and custom software that run in production for real businesses. I work directly with the people who have the problem: I ask why before how, turn an ambiguous need into a simple architecture, build it, deploy it and stay with it after launch.",
@@ -151,8 +151,8 @@ export function defaultResume(label = "AI Agents & Automation Builder"): ResumeD
     ],
     projects: [],
     education: [
-      { institution: "Platzi", area: "Digital Marketing", start: "2020", end: "Present" },
-      { institution: "Platzi", area: "Digital Advertising", start: "Sep 2020", end: "Jun 2021" },
+      { institution: "Platzi", area: "", start: "", end: "" },
+      { institution: "Y Combinator Startup School", area: "", start: "", end: "" },
     ],
     languages: [
       { language: "Spanish", fluency: "Native" },

@@ -14,7 +14,7 @@ export const common = {
   email: "jeissonespinosar@gmail.com",
   url: "https://www.jeissonespinosa.com",
   socials: [
-    { label: "LinkedIn", href: "https://www.linkedin.com/in/jeissonespinosaproduct/" },
+    { label: "LinkedIn", href: "https://www.linkedin.com/in/jeissonespinosa-automation-ia/" },
     { label: "GitHub", href: "https://github.com/Jeissonespinosa" },
     { label: "WhatsApp", href: "https://wa.me/573208205197" },
   ],
