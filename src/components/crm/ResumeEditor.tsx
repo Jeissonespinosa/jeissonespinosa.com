@@ -2,6 +2,8 @@
 
 import { useMemo, useState } from "react";
 import { ResumeData } from "@/lib/crm/resume-schema";
+import { downloadResumePdf } from "@/lib/crm/resume-pdf";
+import CopyButton from "./CopyButton";
 import PrintButton from "./PrintButton";
 import ResumePreview from "./ResumePreview";
 
@@ -61,8 +63,39 @@ export default function ResumeEditor({
           <button type="submit" className="crm-btn" disabled={Boolean(result.error)}>
             Save
           </button>
+          <button
+            type="button"
+            className="crm-btn"
+            disabled={!lastValid}
+            onClick={() => lastValid && downloadResumePdf(lastValid)}
+          >
+            Download PDF
+          </button>
           <PrintButton />
         </div>
+        {lastValid && (
+          <div className="crm-card space-y-4">
+            <p className="crm-label">For the application form</p>
+            {[
+              { name: "Headline", value: lastValid.basics.label },
+              { name: "Summary", value: lastValid.basics.summary },
+              { name: "Cover letter", value: lastValid.coverLetter },
+            ].map((field) => (
+              <div key={field.name}>
+                <div className="mb-1 flex items-center justify-between gap-3">
+                  <p className="text-sm font-medium">{field.name}</p>
+                  {field.value && <CopyButton text={field.value} label="Copy" />}
+                </div>
+                <p className="text-muted text-sm whitespace-pre-line">
+                  {field.value ||
+                    (field.name === "Cover letter"
+                      ? "Not written yet. Press CV again on the posting to add it."
+                      : "Empty.")}
+                </p>
+              </div>
+            ))}
+          </div>
+        )}
         <details className="text-muted text-sm">
           <summary className="cursor-pointer hover:text-fg">Fields you can use</summary>
           <ul className="mt-2 list-disc space-y-1 pl-5">
@@ -83,6 +116,9 @@ export default function ResumeEditor({
             </li>
             <li>
               <code>languages</code>: language, fluency
+            </li>
+            <li>
+              <code>coverLetter</code>: text for the application form; it is not part of the PDF
             </li>
           </ul>
         </details>

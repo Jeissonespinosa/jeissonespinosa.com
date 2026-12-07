@@ -134,6 +134,33 @@ Rules:
 - He has no engineering degree: never call him an engineer. In the headline use Builder, Developer or Specialist, even when the posting's title says Engineer.
 - Plain English, no first person pronouns in highlights, no buzzwords, no exclamation marks.`;
 
+const LETTER_SYSTEM = `You write the cover letter for a job application form. You receive the applicant's resume as JSON and the posting.
+
+Write 130 to 180 words in three short paragraphs: why this role and company, the two or three things he has built that match what the posting asks for, and a closing line saying he would like to talk. Start with "Hello [company] team," and end with his name on its own line.
+
+Rules:
+- Use only facts from the resume. Do not claim tools, years or experience that are not there, and do not apologize for what is missing.
+- He has no engineering degree: never call him an engineer.
+- Write in English, or in Spanish if the posting is in Spanish. First person, plain and specific, no flattery, no buzzwords, no exclamation marks.
+- Plain text only: no markdown, no subject line, no placeholders.`;
+
+/** Carta de presentación para el formulario de una vacante, escrita a partir de la hoja ya ajustada. */
+async function writeCoverLetter(role: string, resume: ResumeData): Promise<string> {
+  const response = await new Anthropic().messages.create({
+    model: "claude-opus-5-5",
+    max_tokens: 4000,
+    thinking: { type: "adaptive" },
+    output_config: { effort: "low" },
+    system: [{ type: "text", text: LETTER_SYSTEM, cache_control: { type: "ephemeral" } }],
+    messages: [{ role: "user", content: `Resume:\n${JSON.stringify({ ...resume, coverLetter: undefined })}\n\nPosting: ${role}` }],
+  });
+  return response.content
+    .filter((block) => block.type === "text")
+    .map((block) => block.text)
+    .join("\n")
+    .trim();
+}
+
 /**
  * Crea una hoja de vida ajustada a una oferta (de Work) o a la vacante de un prospecto (de Clients).
  * Claude solo reescribe titular, resumen, habilidades y logros; empresas, fechas y estudios no cambian.
@@ -152,8 +179,20 @@ export async function tailorResume(source: "job" | "lead", id: number): Promise<
 
   const title = posting.title ?? "Role";
   const name = `${posting.company ?? "Company"} · ${title}`.slice(0, 120);
-  const existing = (await sql`select id from resumes where name = ${name} and not archived`) as { id: number }[];
-  if (existing[0]) return existing[0].id;
+  const role = `${title} at ${posting.company ?? "unknown"}\n\n${posting.description}`;
+  const existing = (await sql`select id, data from resumes where name = ${name} and not archived`) as {
+    id: number;
+    data: unknown;
+  }[];
+  if (existing[0]) {
+    // Las versiones creadas antes de la carta la reciben sin tocar el resto de su contenido.
+    const saved = ResumeData.safeParse(existing[0].data);
+    if (saved.success && !saved.data.coverLetter) {
+      const withLetter = { ...saved.data, coverLetter: await writeCoverLetter(role, saved.data) };
+      await sql`update resumes set data = ${JSON.stringify(withLetter)}::jsonb where id = ${existing[0].id}`;
+    }
+    return existing[0].id;
+  }
 
   const base = defaultResume();
   const response = await new Anthropic().messages.parse({
@@ -183,6 +222,7 @@ export async function tailorResume(source: "job" | "lead", id: number): Promise<
       highlights: result.work.length === base.work.length ? result.work[index].highlights : entry.highlights,
     })),
   };
+  data.coverLetter = await writeCoverLetter(role, data);
   const created = (await sql`
     insert into resumes (name, focus, data) values (${name}, ${`Tailored to ${title}`}, ${JSON.stringify(data)}::jsonb)
     on conflict (name) do update set archived = false, data = excluded.data

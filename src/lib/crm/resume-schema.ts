@@ -52,6 +52,8 @@ export const ResumeData = z.object({
     .array(z.object({ institution: text, area: text.default(""), start: text.default(""), end: text.default("") }))
     .default([]),
   languages: z.array(z.object({ language: text, fluency: text.default("") })).default([]),
+  /** Carta para el formulario de postulación de una vacante. No sale en la hoja de vida. */
+  coverLetter: text.default(""),
 });
 
 export type ResumeData = z.infer<typeof ResumeData>;
@@ -158,5 +160,6 @@ export function defaultResume(label = "AI Agents & Automation Builder"): ResumeD
       { language: "Spanish", fluency: "Native" },
       { language: "English", fluency: "C1" },
     ],
+    coverLetter: "",
   };
 }

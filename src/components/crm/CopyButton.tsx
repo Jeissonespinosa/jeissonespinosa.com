@@ -3,7 +3,7 @@
 import { useState } from "react";
 
 /** Copia un texto al portapapeles (p. ej. el mensaje para un prospecto). */
-export default function CopyButton({ text }: { text: string }) {
+export default function CopyButton({ text, label = "Copy message" }: { text: string; label?: string }) {
   const [copied, setCopied] = useState(false);
   return (
     <button
@@ -16,7 +16,7 @@ export default function CopyButton({ text }: { text: string }) {
         setTimeout(() => setCopied(false), 2000);
       }}
     >
-      {copied ? "Copied" : "Copy message"}
+      {copied ? "Copied" : label}
     </button>
   );
 }
