@@ -211,7 +211,7 @@ export default async function Page({ searchParams }: { searchParams: PageSearchP
 
       <ScanPanel
         kind="clients"
-        hint={`Companies hiring for automation or AI roles have the need right now. Save searches for those roles; each scan turns the companies behind the postings into leads, scores them and drafts a message in style A or B, assigned at random. Leads scoring below ${MIN_LEAD_FIT} go to Discarded.`}
+        hint={`Companies hiring for automation or AI roles have the need right now. Save searches for those roles; each scan turns the companies behind the postings into leads, scores the ones with a named contact and drafts their message in style A or B, assigned at random. Leads scoring below ${MIN_LEAD_FIT} go to Discarded.`}
       />
     </>
   );

@@ -163,7 +163,7 @@ async function collect(kind: ScanKind, scan: Scan, seconds: number): Promise<voi
       : await addLeads(items.map(toLead).filter((lead): lead is NewLead => lead !== null));
   await sql`update scans set status = 'done', found = ${items.length}, added = ${added} where id = ${scan.id}`;
 
-  if (added > 0) await (kind === "jobs" ? analyzePendingJobs(8) : analyzePendingLeads(8));
+  if (added > 0) await (kind === "jobs" ? analyzePendingJobs(8) : analyzePendingLeads(16));
 }
 
 /** Lanza una ejecución con todas las búsquedas guardadas, o retoma la que esté en curso. */

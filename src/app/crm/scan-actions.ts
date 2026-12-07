@@ -75,6 +75,6 @@ export async function setLeadStatusAction(form: FormData) {
 
 export async function analyzeLeadsAction() {
   await mutate(HOME.clients, async () => {
-    await analyzePendingLeads(12);
+    await analyzePendingLeads(24);
   });
 }

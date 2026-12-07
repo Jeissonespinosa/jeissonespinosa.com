@@ -77,7 +77,7 @@ export async function listLeads(status: LeadStatus): Promise<Lead[]> {
 
 export async function leadCounts(): Promise<Record<LeadStatus, number> & { pending: number }> {
   const rows = (await db()`
-    select status, count(*)::int as n, count(*) filter (where fit is null)::int as pending
+    select status, count(*)::int as n, count(*) filter (where fit is null and contact_name is not null)::int as pending
     from leads group by status
   `) as { status: LeadStatus; n: number; pending: number }[];
   const counts = { new: 0, contacted: 0, replied: 0, won: 0, discarded: 0, pending: 0 };
@@ -160,12 +160,16 @@ Return:
 
 Company size: his best clients have between 10 and 200 employees. Score companies outside that range lower.`;
 
+/**
+ * Califica y redacta el mensaje solo para prospectos con una persona de contacto:
+ * sin alguien a quien escribirle, el mensaje no tiene destinatario.
+ */
 export async function analyzePendingLeads(limit = 8): Promise<number> {
   const sql = db();
   const pending = (await sql`
     select id, company, location, variant, industry, employees, about, signal, signal_detail, contact_name, contact_title
     from leads
-    where fit is null and status <> 'discarded'
+    where fit is null and status <> 'discarded' and contact_name is not null
     order by created_at desc limit ${limit}
   `) as {
     id: number;
@@ -184,7 +188,7 @@ export async function analyzePendingLeads(limit = 8): Promise<number> {
 
   const client = new Anthropic();
   let analyzed = 0;
-  for (const lead of pending) {
+  const qualify = async (lead: (typeof pending)[number]) => {
     const content = [
       `Message style: ${lead.variant === "b" ? "B (a result)" : "A (their need)"}`,
       `Company: ${lead.company}`,
@@ -208,7 +212,7 @@ export async function analyzePendingLeads(limit = 8): Promise<number> {
     const result = response.parsed_output;
     if (response.stop_reason === "refusal" || !result) {
       console.error("[clients] could not qualify lead", lead.id, response.stop_reason);
-      continue;
+      return;
     }
     const fit = Math.max(0, Math.min(100, Math.round(result.fit)));
     await sql`
@@ -217,6 +221,10 @@ export async function analyzePendingLeads(limit = 8): Promise<number> {
       where id = ${lead.id}
     `;
     analyzed += 1;
+  };
+  // De a cuatro a la vez: suficiente para no esperar una por una sin chocar con los límites de la API.
+  for (let start = 0; start < pending.length; start += 4) {
+    await Promise.all(pending.slice(start, start + 4).map(qualify));
   }
   return analyzed;
 }
