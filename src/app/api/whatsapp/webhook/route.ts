@@ -2,7 +2,7 @@ import { timingSafeEqual } from "node:crypto";
 import { after, type NextRequest } from "next/server";
 import { runAgent } from "@/lib/crm/agent";
 import { saveAssistantMessage, saveIncomingMessage } from "@/lib/crm/data";
-import { isOwner, parseEvolutionWebhook, sendWhatsApp } from "@/lib/crm/whatsapp";
+import { isOwner, parseEvolutionWebhook, replyNumber, sendWhatsApp } from "@/lib/crm/whatsapp";
 
 export const maxDuration = 120;
 
@@ -24,10 +24,16 @@ export async function POST(request: NextRequest) {
 
   const message = parseEvolutionWebhook(await request.json().catch(() => null));
   // Solo se atiende al dueño: cualquier otro número se ignora sin responder.
-  if (!message || !isOwner(message.number)) return Response.json({ ok: true, ignored: true });
+  if (!message) return Response.json({ ok: true, ignored: true });
+  if (!isOwner(message.number)) {
+    // Deja rastro del remitente para poder autorizarlo si es el dueño escribiendo desde un @lid.
+    console.warn(`[whatsapp] remitente no autorizado: ${message.number}${message.lid ? " (lid)" : ""}`);
+    return Response.json({ ok: true, ignored: true });
+  }
+  const to = replyNumber(message);
 
   if (!message.text) {
-    after(() => sendWhatsApp(message.number, "Por ahora solo leo mensajes de texto. Escríbeme el gasto o ingreso."));
+    after(() => sendWhatsApp(to, "Por ahora solo leo mensajes de texto. Escríbeme el gasto o ingreso."));
     return Response.json({ ok: true });
   }
 
@@ -46,7 +52,7 @@ export async function POST(request: NextRequest) {
       reply = "Tuve un problema procesando eso y no registré nada. Intenta de nuevo en un momento.";
     }
     await saveAssistantMessage(reply);
-    await sendWhatsApp(message.number, reply);
+    await sendWhatsApp(to, reply);
   });
 
   return Response.json({ ok: true });

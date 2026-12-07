@@ -4,6 +4,8 @@ export type IncomingMessage = {
   id: string;
   /** Número del remitente, solo dígitos (ej. 573001234567). */
   number: string;
+  /** True cuando `number` es un identificador @lid y no un teléfono. */
+  lid: boolean;
   text: string | null;
   kind: string;
 };
@@ -41,7 +43,10 @@ export function parseEvolutionWebhook(body: unknown): IncomingMessage | null {
   if (event !== "messages.upsert" || !key?.id || key.fromMe) return null;
 
   // Con identificadores @lid el número real llega en remoteJidAlt o senderPn.
-  const jid = [key.remoteJidAlt, key.senderPn, key.remoteJid].find((j) => j?.endsWith("@s.whatsapp.net"));
+  // Si no llega, se usa el propio @lid: es estable por contacto y puede ir en WHATSAPP_OWNER_NUMBER.
+  const jid =
+    [key.remoteJidAlt, key.senderPn, key.remoteJid].find((j) => j?.endsWith("@s.whatsapp.net")) ??
+    (key.remoteJid?.endsWith("@lid") ? key.remoteJid : undefined);
   if (!jid) return null;
 
   const message = payload.data?.message;
@@ -49,15 +54,24 @@ export function parseEvolutionWebhook(body: unknown): IncomingMessage | null {
   return {
     id: key.id,
     number: digits(jid),
+    lid: jid.endsWith("@lid"),
     text: text?.trim() || null,
     kind: payload.data?.messageType ?? "desconocido",
   };
 }
 
+/** Números del dueño separados por coma: primero su teléfono, luego su identificador @lid si WhatsApp lo usa. */
+function owners(): string[] {
+  return (process.env.WHATSAPP_OWNER_NUMBER ?? "").split(",").map(digits).filter(Boolean);
+}
+
 export function isOwner(number: string): boolean {
-  // Admite varios números separados por coma.
-  const owners = (process.env.WHATSAPP_OWNER_NUMBER ?? "").split(",").map(digits).filter(Boolean);
-  return owners.includes(number);
+  return owners().includes(number);
+}
+
+/** A dónde responder: a un @lid no se le escribe, así que se usa el teléfono del dueño. */
+export function replyNumber(message: IncomingMessage): string {
+  return message.lid ? (owners()[0] ?? message.number) : message.number;
 }
 
 export async function sendWhatsApp(number: string, text: string): Promise<void> {
