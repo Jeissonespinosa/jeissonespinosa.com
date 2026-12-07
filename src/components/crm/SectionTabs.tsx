@@ -10,7 +10,7 @@ export default function SectionTabs({ label, tabs }: { label: string; tabs: Tab[
   const pathname = usePathname();
 
   return (
-    <nav aria-label={label} className="-mx-1 mb-8 flex gap-1 overflow-x-auto border-b border-line px-1 print:hidden">
+    <nav aria-label={label} className="-mx-1 mb-8 flex gap-1 overflow-x-auto overflow-y-hidden border-b [scrollbar-width:none] border-line px-1 print:hidden">
       {tabs.map(({ href, label: text, exact }) => {
         const active = pathname === href || (!exact && pathname.startsWith(`${href}/`));
         return (
@@ -18,7 +18,7 @@ export default function SectionTabs({ label, tabs }: { label: string; tabs: Tab[
             key={href}
             href={href}
             aria-current={active ? "page" : undefined}
-            className={`-mb-px border-b-2 px-3 py-3 text-sm whitespace-nowrap transition-colors ${
+            className={`border-b-2 px-3 py-3 text-sm whitespace-nowrap transition-colors ${
               active ? "border-accent text-fg" : "border-transparent text-muted hover:text-fg"
             }`}
           >

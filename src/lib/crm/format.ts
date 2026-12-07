@@ -11,8 +11,13 @@ const usd = new Intl.NumberFormat("en-US", {
   maximumFractionDigits: 2,
 });
 
+/** Monto en dólares con espacio tras el signo: "$ 140.82". */
+export function usdAmount(amount: number): string {
+  return usd.format(amount).replace("$", "$ ");
+}
+
 export function money(amount: number, currency: Currency = "COP"): string {
-  return currency === "USD" ? `US${usd.format(amount)}` : cop.format(amount);
+  return currency === "USD" ? `US${usdAmount(amount)}` : cop.format(amount);
 }
 
 export function percent(ratio: number, digits = 1): string {

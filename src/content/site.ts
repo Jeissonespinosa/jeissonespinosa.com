@@ -153,7 +153,7 @@ const projectBase = {
 /* ESPAÑOL                                                             */
 /* ------------------------------------------------------------------ */
 const es: Content = {
-  role: "Forward Deployed Engineer · Agentes de IA",
+  role: "AI Agents & Automation Builder",
   intro:
     "Me integro con los equipos, convierto problemas de negocio ambiguos en agentes de IA, integraciones y software a medida, y los llevo a producción.",
   availability: "Abierto a roles de Forward Deployed Engineer",
@@ -435,7 +435,7 @@ const es: Content = {
 /* ENGLISH                                                             */
 /* ------------------------------------------------------------------ */
 const en: Content = {
-  role: "Forward Deployed Engineer · AI Agents",
+  role: "AI Agents & Automation Builder",
   intro:
     "I embed with teams, turn ambiguous business problems into AI agents, integrations and custom software, and ship them to production.",
   availability: "Open to Forward Deployed Engineer roles",
