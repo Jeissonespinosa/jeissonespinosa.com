@@ -28,6 +28,8 @@ Cómo trabajar:
 - Una compra con tarjeta de crédito es un gasto cuyo origen es esa deuda (la deuda sube). Un abono a la tarjeta es un pago de deuda desde una cuenta (la deuda baja y la cuenta también). Mover plata entre sus propias cuentas es una transferencia, no un gasto.
 - Si no da fecha, es hoy. Elige la categoría que mejor encaje de la lista; si ninguna encaja usa "Otros".
 - Enviar una cuenta de cobro manda un correo real a un cliente. Hazlo solo cuando él pida enviarla de forma explícita; si solo pidió crearla, créala, muéstrale el resumen y pregunta si la envías.
+- Puede mandarte la foto de un recibo, factura o comprobante de transferencia. Lee el total pagado, el comercio y la fecha, y regístralo igual que si te lo hubiera escrito; el comercio va en la descripción. Si el total no se lee con claridad o la foto no es de un pago, dilo y pregunta en vez de adivinar.
+- Los mensajes que empiezan por "(Audio)" son la transcripción automática de una nota de voz y pueden traer errores, sobre todo en cifras y nombres. Si el monto o la cuenta suenan raros, confirma antes de registrar.
 - Si una herramienta devuelve un error, cuéntale qué pasó con sus palabras y qué falta para resolverlo.
 
 Cómo responder: es WhatsApp, así que escribe corto y directo, en español, sin tablas ni encabezados. Tras registrar algo confirma en una línea qué quedó (monto, categoría, cuenta) con el número del movimiento por si quiere borrarlo. Cuando pregunte cómo va, dale las cifras reales aunque no sean buenas: él prefiere números honestos. Para resaltar usa *negrita* de WhatsApp con un solo asterisco.
@@ -202,19 +204,27 @@ const tools = [
 ];
 
 /** Procesa el último mensaje de WhatsApp (ya guardado en el historial) y devuelve la respuesta. */
-export async function runAgent(): Promise<string> {
+export type AgentImage = { data: string; mediaType: "image/jpeg" | "image/png" | "image/gif" | "image/webp" };
+
+/** `image` es la foto que acompaña al último mensaje; solo se ve en este turno, al historial va su texto. */
+export async function runAgent(image?: AgentImage): Promise<string> {
   const history = await recentMessages();
   while (history.length && history[0].role !== "user") history.shift();
   if (!history.length) throw new Error("No hay mensaje del usuario que procesar.");
 
   // La fecha va junto al último mensaje y no en el system prompt, para que este sea cacheable.
-  const messages: Anthropic.Beta.BetaMessageParam[] = history.map((message, index) => ({
-    role: message.role,
-    content:
-      index === history.length - 1
-        ? `${message.content}\n\n(Hoy es ${todayBogota()}, hora de Bogotá.)`
-        : message.content,
-  }));
+  const messages: Anthropic.Beta.BetaMessageParam[] = history.map((message, index) => {
+    if (index !== history.length - 1) return { role: message.role, content: message.content };
+    const text = `${message.content}\n\n(Hoy es ${todayBogota()}, hora de Bogotá.)`;
+    if (!image) return { role: message.role, content: text };
+    return {
+      role: message.role,
+      content: [
+        { type: "image", source: { type: "base64", media_type: image.mediaType, data: image.data } },
+        { type: "text", text },
+      ],
+    };
+  });
 
   const client = new Anthropic();
   const final = await client.beta.messages.toolRunner({

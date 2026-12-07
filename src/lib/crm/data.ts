@@ -425,6 +425,11 @@ export async function saveIncomingMessage(waId: string, content: string): Promis
   return rows.length > 0;
 }
 
+/** Reemplaza el texto de un mensaje entrante, p. ej. por la transcripción de su audio. */
+export async function updateIncomingMessage(waId: string, content: string): Promise<void> {
+  await db()`update wa_messages set content = ${content} where wa_id = ${waId}`;
+}
+
 export async function saveAssistantMessage(content: string): Promise<void> {
   await db()`insert into wa_messages (role, content) values ('assistant', ${content})`;
 }
