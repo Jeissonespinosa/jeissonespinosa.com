@@ -5,6 +5,7 @@ import {
   analyzeJobsAction,
   rematchJobsAction,
   setJobStatusAction,
+  tailorResumeAction,
 } from "@/app/crm/work-actions";
 import ScanPanel from "@/components/crm/ScanPanel";
 import { ErrorNotice, PageTitle, SectionTitle, firstParam, type PageSearchParams } from "@/components/crm/ui";
@@ -156,6 +157,13 @@ export default async function Page({ searchParams }: { searchParams: PageSearchP
                     </td>
                     <td className="num">
                       <div className="flex justify-end gap-1">
+                        <form action={tailorResumeAction}>
+                          <input type="hidden" name="source" value="job" />
+                          <input type="hidden" name="id" value={job.id} />
+                          <button type="submit" className="crm-btn crm-btn-quiet" aria-label={`Tailored CV: ${job.title}`}>
+                            CV
+                          </button>
+                        </form>
                         {NEXT_STATUS[job.status].map((next) => (
                           <form key={next.status} action={setJobStatusAction}>
                             <input type="hidden" name="id" value={job.id} />

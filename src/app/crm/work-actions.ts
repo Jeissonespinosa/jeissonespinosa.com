@@ -13,6 +13,7 @@ import {
   resetAnalysis,
   saveResumeData,
   setJobStatus,
+  tailorResume,
   type JobStatus,
 } from "@/lib/crm/work";
 
@@ -65,6 +66,21 @@ export async function saveResumeAction(form: FormData) {
     const data = form.get("data");
     await saveResumeData(id, typeof data === "string" ? data : "");
   });
+}
+
+/** Crea la hoja de vida ajustada a una oferta o prospecto y abre su vista previa. */
+export async function tailorResumeAction(form: FormData) {
+  await requireSession();
+  const source = text(form, "source") === "lead" ? "lead" : "job";
+  let path: string;
+  try {
+    path = `${RESUMES}/${await tailorResume(source, Number(text(form, "id")))}`;
+  } catch (caught) {
+    if (!(caught instanceof UserError)) throw caught;
+    path = `${source === "lead" ? "/crm/clients/leads" : JOBS}?e=${encodeURIComponent(caught.message)}`;
+  }
+  revalidatePath("/crm/work", "layout");
+  redirect(path);
 }
 
 export async function addJobAction(form: FormData) {

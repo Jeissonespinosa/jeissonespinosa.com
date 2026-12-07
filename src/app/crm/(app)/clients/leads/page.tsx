@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { analyzeLeadsAction, setLeadStatusAction } from "@/app/crm/scan-actions";
+import { tailorResumeAction } from "@/app/crm/work-actions";
 import CopyButton from "@/components/crm/CopyButton";
 import ScanPanel from "@/components/crm/ScanPanel";
 import { ErrorNotice, PageTitle, firstParam, type PageSearchParams } from "@/components/crm/ui";
@@ -177,6 +178,13 @@ export default async function Page({ searchParams }: { searchParams: PageSearchP
                     </td>
                     <td className="num align-top">
                       <div className="flex justify-end gap-1">
+                        <form action={tailorResumeAction}>
+                          <input type="hidden" name="source" value="lead" />
+                          <input type="hidden" name="id" value={lead.id} />
+                          <button type="submit" className="crm-btn crm-btn-quiet" aria-label={`Tailored CV: ${lead.company}`}>
+                            CV
+                          </button>
+                        </form>
                         {NEXT_STATUS[lead.status].map((next) => (
                           <form key={next.status} action={setLeadStatusAction}>
                             <input type="hidden" name="id" value={lead.id} />

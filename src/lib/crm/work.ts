@@ -113,6 +113,83 @@ export async function saveResumeData(id: number, json: string): Promise<void> {
   await db()`update resumes set data = ${JSON.stringify(parsed.data)}::jsonb where id = ${id}`;
 }
 
+const Tailored = z.object({
+  label: z.string().describe("Headline under the name, close to the posting's job title but true to his profile"),
+  summary: z.string().describe("2 to 4 lines written for this posting"),
+  skills: z.array(z.object({ name: z.string(), keywords: z.array(z.string()) })),
+  work: z
+    .array(z.object({ highlights: z.array(z.string()) }))
+    .describe("One entry per work entry of the base resume, in the same order"),
+});
+
+const TAILOR_SYSTEM = `You adapt a resume to one job posting. The resume must pass an ATS keyword screen and still be completely true.
+
+You receive the base resume as JSON and the posting. Return the headline, the summary, the skill groups and the highlights of each work entry, in the same order as the base resume.
+
+Rules:
+- Use only facts present in the base resume. Never add a tool, employer, metric, degree, certification or years of experience that is not there. If the posting asks for something he does not have, leave it out.
+- Reorder and rephrase so what matches the posting comes first, using the posting's own wording where it describes the same thing he did.
+- Skills: keep only real skills from the base resume, most relevant first, in 3 or 4 groups.
+- Highlights: start with an action verb, one line each, at most 5 per entry and 2 for the oldest roles. Drop the ones irrelevant to this posting.
+- Plain English, no first person pronouns in highlights, no buzzwords, no exclamation marks.`;
+
+/**
+ * Crea una hoja de vida ajustada a una oferta (de Work) o a la vacante de un prospecto (de Clients).
+ * Claude solo reescribe titular, resumen, habilidades y logros; empresas, fechas y estudios no cambian.
+ * Devuelve el id de la versión, nueva o ya existente.
+ */
+export async function tailorResume(source: "job" | "lead", id: number): Promise<number> {
+  const sql = db();
+  const rows = (
+    source === "job"
+      ? await sql`select company, title, description from jobs where id = ${id}`
+      : await sql`select company, signal as title, signal_detail as description from leads where id = ${id}`
+  ) as { company: string | null; title: string | null; description: string | null }[];
+  const posting = rows[0];
+  if (!posting) throw new UserError("That posting no longer exists.");
+  if (!posting.description) throw new UserError("This posting has no description to tailor the resume to.");
+
+  const title = posting.title ?? "Role";
+  const name = `${posting.company ?? "Company"} · ${title}`.slice(0, 120);
+  const existing = (await sql`select id from resumes where name = ${name} and not archived`) as { id: number }[];
+  if (existing[0]) return existing[0].id;
+
+  const base = defaultResume();
+  const response = await new Anthropic().messages.parse({
+    model: "claude-opus-5-5",
+    max_tokens: 8000,
+    thinking: { type: "adaptive" },
+    output_config: { effort: "medium", format: zodOutputFormat(Tailored) },
+    system: [{ type: "text", text: TAILOR_SYSTEM, cache_control: { type: "ephemeral" } }],
+    messages: [
+      {
+        role: "user",
+        content: `Base resume:\n${JSON.stringify(base)}\n\nPosting: ${title} at ${posting.company ?? "unknown"}\n\n${posting.description}`,
+      },
+    ],
+  });
+  const result = response.parsed_output;
+  if (response.stop_reason === "refusal" || !result) {
+    throw new UserError("Could not write the tailored resume. Try again.");
+  }
+
+  const data: ResumeData = {
+    ...base,
+    basics: { ...base.basics, label: result.label, summary: result.summary },
+    skills: result.skills.length > 0 ? result.skills : base.skills,
+    work: base.work.map((entry, index) => ({
+      ...entry,
+      highlights: result.work.length === base.work.length ? result.work[index].highlights : entry.highlights,
+    })),
+  };
+  const created = (await sql`
+    insert into resumes (name, focus, data) values (${name}, ${`Tailored to ${title}`}, ${JSON.stringify(data)}::jsonb)
+    on conflict (name) do update set archived = false, data = excluded.data
+    returning id
+  `) as { id: number }[];
+  return created[0].id;
+}
+
 export async function archiveResume(id: number): Promise<void> {
   await db()`update resumes set archived = true where id = ${id}`;
 }
