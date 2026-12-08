@@ -63,6 +63,31 @@ export type NewLead = {
   contactUrl?: string | null;
 };
 
+/* ───────────── Countries ───────────── */
+
+export const COUNTRIES = ["us", "co", "pa", "ec", "sv", "other"] as const;
+export type Country = (typeof COUNTRIES)[number];
+
+export const COUNTRY_LABEL: Record<Country, string> = {
+  us: "United States",
+  co: "Colombia",
+  pa: "Panama",
+  ec: "Ecuador",
+  sv: "El Salvador",
+  other: "Other",
+};
+
+/** País a partir de la ubicación de la vacante, que LinkedIn escribe de muchas formas ("New York, NY", "Bay Area"). */
+export function countryOf(location: string | null): Country {
+  const text = (location ?? "").toLowerCase();
+  if (text.includes("colombia")) return "co";
+  if (text.includes("panam")) return "pa";
+  if (text.includes("ecuador")) return "ec";
+  if (text.includes("el salvador")) return "sv";
+  if (/united states|bay area|metropolitan area|, [a-z]{2}$/.test(text)) return "us";
+  return "other";
+}
+
 /* ───────────── Leads ───────────── */
 
 export async function listLeads(status: LeadStatus): Promise<Lead[]> {

@@ -6,13 +6,17 @@ import CopyButton from "@/components/crm/CopyButton";
 import ScanPanel from "@/components/crm/ScanPanel";
 import { ErrorNotice, PageTitle, firstParam, type PageSearchParams } from "@/components/crm/ui";
 import {
+  COUNTRIES,
+  COUNTRY_LABEL,
   LEAD_STATUSES,
   LEAD_STATUS_LABEL,
   MIN_LEAD_FIT,
   VARIANT_LABEL,
+  countryOf,
   leadCounts,
   listLeads,
   variantStats,
+  type Country,
   type LeadStatus,
 } from "@/lib/crm/clients";
 
@@ -42,8 +46,27 @@ export default async function Page({ searchParams }: { searchParams: PageSearchP
   const params = await searchParams;
   const statusParam = firstParam(params.status);
   const status: LeadStatus = LEAD_STATUSES.includes(statusParam as LeadStatus) ? (statusParam as LeadStatus) : "new";
-  const [leads, counts, stats] = await Promise.all([listLeads(status), leadCounts(), variantStats()]);
-  const here = `/crm/clients/leads?status=${status}`;
+  const countryParam = firstParam(params.country) as Country;
+  const country = COUNTRIES.includes(countryParam) ? countryParam : null;
+  const contactOnly = firstParam(params.contact) === "1";
+  const [all, counts, stats] = await Promise.all([listLeads(status), leadCounts(), variantStats()]);
+  const inCountry = all.filter((lead) => !country || countryOf(lead.location) === country);
+  const leads = inCountry.filter((lead) => !contactOnly || lead.contact_name);
+
+  /** Enlace a esta lista cambiando alguno de los filtros. */
+  const link = (next: { status?: LeadStatus; country?: Country | null; contact?: boolean }) => {
+    const query = new URLSearchParams({ status: next.status ?? status });
+    const nextCountry = next.country === undefined ? country : next.country;
+    if (nextCountry) query.set("country", nextCountry);
+    if (next.contact ?? contactOnly) query.set("contact", "1");
+    return `/crm/clients/leads?${query}`;
+  };
+  const here = link({});
+  const chip = (active: boolean) =>
+    `rounded-full border px-3 py-1 text-xs whitespace-nowrap transition-colors ${
+      active ? "border-fg bg-fg text-bg" : "border-line text-muted hover:text-fg"
+    }`;
+  const countriesHere = COUNTRIES.filter((value) => all.some((lead) => countryOf(lead.location) === value));
 
   return (
     <>
@@ -72,24 +95,33 @@ export default async function Page({ searchParams }: { searchParams: PageSearchP
         ))}
       </div>
 
-      <div className="mb-6 flex flex-wrap gap-2">
+      <div className="mb-3 flex flex-wrap gap-2">
         {LEAD_STATUSES.map((value) => (
-          <Link
-            key={value}
-            href={`/crm/clients/leads?status=${value}`}
-            className={`rounded-full border px-3 py-1 text-xs whitespace-nowrap transition-colors ${
-              value === status ? "border-fg bg-fg text-bg" : "border-line text-muted hover:text-fg"
-            }`}
-          >
+          <Link key={value} href={link({ status: value })} className={chip(value === status)}>
             {LEAD_STATUS_LABEL[value]} · {counts[value]}
           </Link>
         ))}
+      </div>
+      <div className="mb-6 flex flex-wrap items-center gap-2">
+        <span className="crm-label mr-1">Country</span>
+        <Link href={link({ country: null })} className={chip(country === null)}>
+          All · {all.length}
+        </Link>
+        {countriesHere.map((value) => (
+          <Link key={value} href={link({ country: value })} className={chip(value === country)}>
+            {COUNTRY_LABEL[value]} · {all.filter((lead) => countryOf(lead.location) === value).length}
+          </Link>
+        ))}
+        <span className="crm-label mr-1 ml-4">Contact</span>
+        <Link href={link({ contact: !contactOnly })} className={chip(contactOnly)} aria-pressed={contactOnly}>
+          With a named contact · {inCountry.filter((lead) => lead.contact_name).length}
+        </Link>
       </div>
 
       <section className="mb-12">
         <div className="crm-card overflow-x-auto">
           {leads.length === 0 ? (
-            <p className="text-muted text-sm">No leads here yet.</p>
+            <p className="text-muted text-sm">No leads match these filters.</p>
           ) : (
             <table className="crm-table">
               <thead>
