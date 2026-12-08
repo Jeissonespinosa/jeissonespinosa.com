@@ -21,6 +21,8 @@ export default function Nav({ site }: { site: Site }) {
 
   const links = site.nav.filter((item) => item.href !== "#contacto");
   const contact = site.nav.find((item) => item.href === "#contacto");
+  // El botón de contacto abre WhatsApp directamente.
+  const whatsapp = site.socials.find((item) => item.label === "WhatsApp");
 
   // Entrada tras el preloader
   useEffect(() => {
@@ -155,13 +157,14 @@ export default function Nav({ site }: { site: Site }) {
 
           {contact && (
             <Magnetic strength={0.2}>
-              <button
-                type="button"
-                onClick={() => go(contact.href)}
-                className="rounded-full bg-accent px-5 py-2.5 text-sm font-semibold text-bg transition-transform duration-500 ease-out-expo hover:scale-[1.04]"
+              <a
+                href={whatsapp?.href ?? contact.href}
+                target="_blank"
+                rel="noreferrer"
+                className="block rounded-full bg-accent px-5 py-2.5 text-sm font-semibold text-bg transition-transform duration-500 ease-out-expo hover:scale-[1.04]"
               >
                 {contact.label}
-              </button>
+              </a>
             </Magnetic>
           )}
         </div>

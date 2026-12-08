@@ -227,7 +227,7 @@ const es: Content = {
       title: "CRMs y software a medida",
       description:
         "CRMs, herramientas internas y software a medida diseñados alrededor de cómo trabaja tu equipo, no al revés. Del modelo de datos a la interfaz, desplegado y con un solo responsable de punta a punta.",
-      tags: ["React", "TypeScript", "Node.js", "PostgreSQL", "CRM a medida", "Herramientas internas"],
+      tags: ["Claude Code", "React", "TypeScript", "Node.js", "PostgreSQL", "CRM a medida", "Herramientas internas"],
     },
     {
       number: "03",
@@ -508,7 +508,7 @@ const en: Content = {
       title: "Custom CRMs & software",
       description:
         "CRMs, internal tools and custom software designed around how your team actually works, not the other way around. From data model to interface, deployed and owned end to end.",
-      tags: ["React", "TypeScript", "Node.js", "PostgreSQL", "Custom CRM", "Internal tools"],
+      tags: ["Claude Code", "React", "TypeScript", "Node.js", "PostgreSQL", "Custom CRM", "Internal tools"],
     },
     {
       number: "03",

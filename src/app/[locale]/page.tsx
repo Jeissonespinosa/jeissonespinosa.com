@@ -8,11 +8,13 @@ import About from "@/components/About";
 import Work from "@/components/Work";
 import Experience from "@/components/Experience";
 import Contact from "@/components/Contact";
+import WhatsAppButton from "@/components/WhatsAppButton";
 
 export default async function Home({ params }: { params: Promise<{ locale: string }> }) {
   const { locale } = await params;
   if (!isLocale(locale)) notFound();
   const site = getSite(locale);
+  const whatsapp = site.socials.find((item) => item.label === "WhatsApp");
 
   return (
     <>
@@ -25,6 +27,7 @@ export default async function Home({ params }: { params: Promise<{ locale: strin
         <Experience site={site} />
       </main>
       <Contact site={site} />
+      {whatsapp && <WhatsAppButton href={whatsapp.href} label={locale === "es" ? "Escríbeme por WhatsApp" : "Message me on WhatsApp"} />}
     </>
   );
 }
