@@ -298,14 +298,38 @@ function dedupeKey(job: NewJob): string {
   return `${source}:${job.url.split(/[?#]/)[0].replace(/\/+$/, "").toLowerCase()}`;
 }
 
+/**
+ * Same role at the same company, whatever city it is listed in. Staffing firms publish one opening
+ * in a dozen cities ("… - Remote Work | REF#123"); only one copy is worth reading and scoring.
+ */
+export function roleKey(company: string | null | undefined, title: string): string {
+  const role = title
+    .toLowerCase()
+    .replace(/\s*[-|(]\s*(remote|ref#|trabajo remoto).*$/i, "")
+    .replace(/\s+/g, " ")
+    .trim();
+  return `${(company ?? "").toLowerCase().trim()}|${role}`;
+}
+
 /** Inserts the postings that are not stored yet. Returns how many were new. */
 export async function addJobs(jobs: NewJob[]): Promise<number> {
   const sql = db();
+  const recent = (await sql`
+    select company, title from jobs where created_at > now() - interval '30 days'
+  `) as { company: string | null; title: string }[];
+  const seen = new Set(recent.map((job) => roleKey(job.company, job.title)));
+  // De una vacante repetida en varias ciudades se guarda primero la copia de Colombia.
+  const ordered = [...jobs].sort(
+    (a, b) => Number(/colombia/i.test(b.location ?? "")) - Number(/colombia/i.test(a.location ?? "")),
+  );
+
   let added = 0;
-  for (const job of jobs) {
+  for (const job of ordered) {
     const title = job.title?.trim();
     const url = job.url?.trim();
     if (!title || !url || !/^https?:\/\//i.test(url)) continue;
+    const role = roleKey(job.company, title);
+    if (job.company?.trim() && seen.has(role)) continue;
     const postedOn = job.postedOn && /^\d{4}-\d{2}-\d{2}/.test(job.postedOn) ? job.postedOn.slice(0, 10) : null;
     const contactUrl = job.contactUrl?.trim().split(/[?#]/)[0];
     const rows = await sql`
@@ -318,6 +342,7 @@ export async function addJobs(jobs: NewJob[]): Promise<number> {
       on conflict (dedupe_key) do nothing returning id
     `;
     added += rows.length;
+    seen.add(role);
   }
   return added;
 }
@@ -349,7 +374,7 @@ For each posting return:
 - segment: the kind of role. forward_deployed = Forward Deployed / field / founding engineer roles that sit with customers. ai_automation = AI agent, automation, n8n or LLM application roles. full_stack = general web or software development. solutions = solutions engineer, technical consultant, implementation or pre-sales. other = anything else.
 - fit: 0-100. Score honestly: he will use this to skip postings, so an inflated score wastes his time. Lower the score for hard requirements he does not meet (a required degree, years of experience in a stack he has not used, on-site work outside Colombia), and say which one in the reason.
 - resume: the name of the resume below that best matches this posting, copied exactly, or an empty string when the list is empty.
-- reason: one or two plain sentences.
+- reason: one or two plain sentences about the fit. Do not mention resumes or this list in the reason.
 
 When a posting has no description, judge from the title, company and location, and keep the fit score conservative.
 
