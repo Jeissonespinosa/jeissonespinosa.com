@@ -49,3 +49,6 @@ next-env.d.ts
 
 # credenciales locales (nunca al repo)
 CREDENCIALES.md
+
+# copias locales de datos (nunca al repo)
+/backups/

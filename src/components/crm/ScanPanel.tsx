@@ -1,4 +1,5 @@
-import { addSuggestedSearchesAction, createSearchAction, deleteSearchAction, scanAction } from "@/app/crm/scan-actions";
+import { createSearchAction, deleteSearchAction, scanAction } from "@/app/crm/scan-actions";
+import SubmitButton from "./SubmitButton";
 import { latestScan, listSearches, type ScanKind } from "@/lib/crm/scan";
 import { SectionTitle } from "./ui";
 
@@ -22,18 +23,15 @@ export default async function ScanPanel({ kind, hint }: { kind: ScanKind; hint: 
                   : hint}
           </p>
           <div className="flex flex-wrap gap-2">
-            {kind === "clients" && (
-              <form action={addSuggestedSearchesAction}>
-                <button type="submit" className="crm-btn crm-btn-quiet">
-                  Add suggested searches
-                </button>
-              </form>
-            )}
             <form action={scanAction}>
               <input type="hidden" name="kind" value={kind} />
-              <button type="submit" className="crm-btn" disabled={!running && searches.length === 0}>
+              <SubmitButton
+                className="crm-btn"
+                disabled={!running && searches.length === 0}
+                pending="Scanning… this takes a few minutes"
+              >
                 {running ? "Check results" : "Scan now"}
-              </button>
+              </SubmitButton>
             </form>
           </div>
         </div>
@@ -67,7 +65,7 @@ export default async function ScanPanel({ kind, hint }: { kind: ScanKind; hint: 
             id={`${kind}-keywords`}
             name="keywords"
             className="crm-input"
-            placeholder={kind === "jobs" ? "Forward Deployed Engineer" : "n8n automation specialist"}
+            placeholder="Forward Deployed Engineer"
             autoComplete="off"
           />
         </div>
@@ -84,9 +82,12 @@ export default async function ScanPanel({ kind, hint }: { kind: ScanKind; hint: 
           <select id={`${kind}-posted`} name="posted" className="crm-input" defaultValue="week">
             <option value="day">24 hours</option>
             <option value="week">Week</option>
-            <option value="month">Month</option>
           </select>
         </div>
+        <label className="flex items-center gap-2 text-sm sm:col-span-2 lg:col-span-4">
+          <input type="checkbox" name="remote" value="1" defaultChecked className="size-4 accent-[var(--color-accent)]" />
+          Remote only
+        </label>
         <div className="sm:col-span-2 lg:col-span-4">
           <label htmlFor={`${kind}-url`} className="crm-label">
             Or paste a LinkedIn jobs search link (replaces the fields above)

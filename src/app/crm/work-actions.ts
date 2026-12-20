@@ -18,6 +18,8 @@ import {
 } from "@/lib/crm/work";
 
 const JOBS = "/crm/work/jobs";
+/** Tiempo que una acción dedica a analizar ofertas, con margen bajo los 300 s de la función. */
+const ACTION_BUDGET_MS = 240_000;
 const RESUMES = "/crm/work/resumes";
 
 function text(form: FormData, name: string): string {
@@ -68,16 +70,18 @@ export async function saveResumeAction(form: FormData) {
   });
 }
 
-/** Crea la hoja de vida ajustada a una oferta o prospecto y abre su vista previa. */
+/** Crea la hoja de vida ajustada a una oferta y abre su vista previa. */
 export async function tailorResumeAction(form: FormData) {
   await requireSession();
-  const source = text(form, "source") === "lead" ? "lead" : "job";
+  const id = Number(text(form, "id"));
   let path: string;
   try {
-    path = `${RESUMES}/${await tailorResume(source, Number(text(form, "id")))}`;
+    if (!Number.isInteger(id) || id <= 0) throw new UserError("That posting no longer exists.");
+    path = `${RESUMES}/${await tailorResume(id)}`;
   } catch (caught) {
     if (!(caught instanceof UserError)) throw caught;
-    path = `${source === "lead" ? "/crm/clients/leads" : JOBS}?e=${encodeURIComponent(caught.message)}`;
+    const back = backToJobs(form);
+    path = `${back}${back.includes("?") ? "&" : "?"}e=${encodeURIComponent(caught.message)}`;
   }
   revalidatePath("/crm/work", "layout");
   redirect(path);
@@ -114,13 +118,13 @@ export async function setJobStatusAction(form: FormData) {
 
 export async function analyzeJobsAction() {
   await mutate(JOBS, async () => {
-    await analyzePendingJobs(15);
+    await analyzePendingJobs(120, Date.now() + ACTION_BUDGET_MS);
   });
 }
 
 export async function rematchJobsAction() {
   await mutate(JOBS, async () => {
     await resetAnalysis();
-    await analyzePendingJobs(15);
+    await analyzePendingJobs(120, Date.now() + ACTION_BUDGET_MS);
   });
 }

@@ -1,5 +1,6 @@
 import { timingSafeEqual } from "node:crypto";
 import { after, type NextRequest } from "next/server";
+import { isRecent } from "@/lib/crm/scan";
 import { addJobs, analyzePendingJobs, type NewJob } from "@/lib/crm/work";
 
 export const maxDuration = 300;
@@ -38,6 +39,9 @@ function toJob(item: Raw): NewJob | null {
     location: pick(item, "location", "place", "jobLocation"),
     description: pick(item, "description", "descriptionText", "jobDescription", "text"),
     postedOn: pick(item, "postedAt", "publishedAt", "postedDate", "date", "listedAt"),
+    contactName: pick(item, "jobPosterName", "contactName", "recruiterName"),
+    contactTitle: pick(item, "jobPosterTitle", "contactTitle", "recruiterTitle"),
+    contactUrl: pick(item, "jobPosterProfileUrl", "contactUrl", "recruiterUrl"),
   };
 }
 
@@ -58,14 +62,15 @@ export async function POST(request: NextRequest) {
   const jobs = list
     .filter((item): item is Raw => Boolean(item) && typeof item === "object")
     .map(toJob)
-    .filter((job): job is NewJob => job !== null);
+    // Misma regla que las búsquedas guardadas: solo ofertas de la última semana.
+    .filter((job): job is NewJob => job !== null && isRecent(job.postedOn));
   const added = await addJobs(jobs.slice(0, 500));
 
   // El análisis con Claude corre después de responder, para que el scraper no espere.
   if (added > 0) {
     after(async () => {
       try {
-        await analyzePendingJobs(25);
+        await analyzePendingJobs(120, Date.now() + 240_000);
       } catch (error) {
         console.error("[work] analysis failed", error);
       }

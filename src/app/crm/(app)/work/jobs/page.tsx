@@ -8,6 +8,7 @@ import {
   tailorResumeAction,
 } from "@/app/crm/work-actions";
 import ScanPanel from "@/components/crm/ScanPanel";
+import SubmitButton from "@/components/crm/SubmitButton";
 import { ErrorNotice, PageTitle, SectionTitle, firstParam, type PageSearchParams } from "@/components/crm/ui";
 import {
   JOB_STATUSES,
@@ -15,6 +16,7 @@ import {
   SEGMENTS,
   SEGMENT_LABEL,
   STATUS_LABEL,
+  countryOf,
   jobCounts,
   listJobs,
   type JobStatus,
@@ -53,13 +55,28 @@ export default async function Page({ searchParams }: { searchParams: PageSearchP
   const status: JobStatus = JOB_STATUSES.includes(statusParam as JobStatus) ? (statusParam as JobStatus) : "new";
   const segment = SEGMENTS.includes(segmentParam as Segment) ? (segmentParam as Segment) : undefined;
 
-  const [jobs, counts] = await Promise.all([listJobs({ status, segment }), jobCounts()]);
-  const here = `/crm/work/jobs?status=${status}${segment ? `&segment=${segment}` : ""}`;
-  const link = (next: { status?: JobStatus; segment?: Segment | null }) => {
-    const s = next.status ?? status;
-    const g = next.segment === null ? undefined : (next.segment ?? segment);
-    return `/crm/work/jobs?status=${s}${g ? `&segment=${g}` : ""}`;
+  const contactOnly = firstParam(params.contact) === "1";
+
+  const [all, counts] = await Promise.all([listJobs({ status, segment }), jobCounts()]);
+  // Países presentes en esta lista, del que más ofertas tiene al que menos.
+  const byCountry = new Map<string, number>();
+  for (const job of all) byCountry.set(countryOf(job.location), (byCountry.get(countryOf(job.location)) ?? 0) + 1);
+  const countries = [...byCountry.entries()].sort((a, b) => b[1] - a[1]);
+  const countryParam = firstParam(params.country);
+  const country = countryParam && byCountry.has(countryParam) ? countryParam : null;
+  const inCountry = all.filter((job) => !country || countryOf(job.location) === country);
+  const jobs = inCountry.filter((job) => !contactOnly || job.contact_name);
+
+  const link = (next: { status?: JobStatus; segment?: Segment | null; country?: string | null; contact?: boolean }) => {
+    const query = new URLSearchParams({ status: next.status ?? status });
+    const nextSegment = next.segment === null ? undefined : (next.segment ?? segment);
+    if (nextSegment) query.set("segment", nextSegment);
+    const nextCountry = next.country === undefined ? country : next.country;
+    if (nextCountry) query.set("country", nextCountry);
+    if (next.contact ?? contactOnly) query.set("contact", "1");
+    return `/crm/work/jobs?${query}`;
   };
+  const here = link({});
   const chip = (active: boolean) =>
     `rounded-full border px-3 py-1 text-xs whitespace-nowrap transition-colors ${
       active ? "border-fg bg-fg text-bg" : "border-line text-muted hover:text-fg"
@@ -71,19 +88,13 @@ export default async function Page({ searchParams }: { searchParams: PageSearchP
         <div className="flex flex-wrap gap-2">
           {counts.pending > 0 && (
             <form action={analyzeJobsAction}>
-              <button type="submit" className="crm-btn">
-                Analyze {counts.pending} pending
-              </button>
+              <SubmitButton pending="Analyzing… up to 4 minutes">Analyze {counts.pending} pending</SubmitButton>
             </form>
           )}
           <form action={rematchJobsAction}>
-            <button
-              type="submit"
-              className="crm-btn crm-btn-quiet"
-              title="Scores open jobs again and matches them to your current resumes"
-            >
-              Re-match resumes
-            </button>
+            <SubmitButton className="crm-btn crm-btn-quiet" pending="Scoring…" title="Scores the open jobs again from scratch">
+              Score again
+            </SubmitButton>
           </form>
         </div>
       </PageTitle>
@@ -96,7 +107,7 @@ export default async function Page({ searchParams }: { searchParams: PageSearchP
           </Link>
         ))}
       </div>
-      <div className="mb-6 flex flex-wrap gap-2">
+      <div className="mb-4 flex flex-wrap gap-2">
         <Link href={link({ segment: null })} className={chip(!segment)}>
           All segments
         </Link>
@@ -105,6 +116,22 @@ export default async function Page({ searchParams }: { searchParams: PageSearchP
             {SEGMENT_LABEL[value]}
           </Link>
         ))}
+      </div>
+
+      <div className="mb-6 flex flex-wrap items-center gap-2">
+        <span className="crm-label mr-1 mb-0">Country</span>
+        <Link href={link({ country: null })} className={chip(country === null)}>
+          All · {all.length}
+        </Link>
+        {countries.map(([name, count]) => (
+          <Link key={name} href={link({ country: name })} className={chip(name === country)}>
+            {name} · {count}
+          </Link>
+        ))}
+        <span className="crm-label mr-1 mb-0 ml-4">Contact</span>
+        <Link href={link({ contact: !contactOnly })} className={chip(contactOnly)} aria-pressed={contactOnly}>
+          With a named contact · {inCountry.filter((job) => job.contact_name).length}
+        </Link>
       </div>
 
       <section className="mb-12">
@@ -116,9 +143,11 @@ export default async function Page({ searchParams }: { searchParams: PageSearchP
               <thead>
                 <tr>
                   <th>Job</th>
+                  <th>Country</th>
                   <th>Segment</th>
                   <th className="num">Fit</th>
-                  <th>Resume to send</th>
+                  <th>Contact</th>
+                  <th>Tailored CV</th>
                   <th>
                     <span className="sr-only">Actions</span>
                   </th>
@@ -132,38 +161,54 @@ export default async function Page({ searchParams }: { searchParams: PageSearchP
                         {job.title}
                       </a>
                       <span className="text-muted block text-xs">
-                        {[job.company, job.location, job.posted_on].filter(Boolean).join(" · ")}
+                        {[job.company, job.location, job.posted_on && `posted ${job.posted_on}`].filter(Boolean).join(" · ")}
                       </span>
                       {job.reason && <span className="text-muted mt-1 block max-w-xl text-xs">{job.reason}</span>}
                     </td>
+                    <td className="whitespace-nowrap">{countryOf(job.location)}</td>
                     <td className="text-muted whitespace-nowrap">
                       {job.segment ? SEGMENT_LABEL[job.segment] : "Pending"}
                     </td>
                     <td className={`num font-medium ${job.fit === null ? "text-muted" : fitClass(job.fit)}`}>
                       {job.fit ?? "–"}
                     </td>
-                    <td className="whitespace-nowrap">
-                      {job.resume ? (
-                        job.resume_url ? (
-                          <a href={job.resume_url} target="_blank" rel="noreferrer" className="underline">
-                            {job.resume}
-                          </a>
-                        ) : (
-                          job.resume
-                        )
+                    <td>
+                      {job.contact_name ? (
+                        <>
+                          {job.contact_url ? (
+                            <a href={job.contact_url} target="_blank" rel="noreferrer" className="underline">
+                              {job.contact_name}
+                            </a>
+                          ) : (
+                            job.contact_name
+                          )}
+                          <span className="text-muted block max-w-56 truncate text-xs">{job.contact_title}</span>
+                        </>
                       ) : (
                         <span className="text-muted">–</span>
                       )}
                     </td>
+                    <td className="whitespace-nowrap">
+                      {job.resume_id ? (
+                        <Link href={`/crm/work/resumes/${job.resume_id}`} className="text-accent underline">
+                          Open CV
+                        </Link>
+                      ) : (
+                        <form action={tailorResumeAction}>
+                          <input type="hidden" name="id" value={job.id} />
+                          <input type="hidden" name="back" value={here} />
+                          <SubmitButton
+                            className="crm-btn crm-btn-quiet"
+                            pending="Writing… about a minute"
+                            aria-label={`Write tailored CV: ${job.title}`}
+                          >
+                            Write CV
+                          </SubmitButton>
+                        </form>
+                      )}
+                    </td>
                     <td className="num">
                       <div className="flex justify-end gap-1">
-                        <form action={tailorResumeAction}>
-                          <input type="hidden" name="source" value="job" />
-                          <input type="hidden" name="id" value={job.id} />
-                          <button type="submit" className="crm-btn crm-btn-quiet" aria-label={`Tailored CV: ${job.title}`}>
-                            CV
-                          </button>
-                        </form>
                         {NEXT_STATUS[job.status].map((next) => (
                           <form key={next.status} action={setJobStatusAction}>
                             <input type="hidden" name="id" value={job.id} />
@@ -190,7 +235,7 @@ export default async function Page({ searchParams }: { searchParams: PageSearchP
 
       <ScanPanel
         kind="jobs"
-        hint="Save the searches you care about. Each scan reads them on LinkedIn through Apify, stores the new postings, scores them and matches a resume."
+        hint="Save the searches you care about. Each scan reads them on LinkedIn through Apify, keeps the postings from the last 7 days that are not here yet, and scores them."
       />
 
       <section className="mb-12">
@@ -246,8 +291,8 @@ export default async function Page({ searchParams }: { searchParams: PageSearchP
         <SectionTitle>Import from another tool</SectionTitle>
         <div className="crm-card text-muted space-y-3 text-sm">
           <p>
-            Any other automation (n8n, a script) can also send postings here; they are scored and matched to a resume on arrival.
-            Postings already in the list are skipped, and those scoring below {MIN_FIT} go straight to Discarded.
+            Any other automation (n8n, a script) can also send postings here; they are scored on arrival. Postings already
+            in the list or older than 7 days are skipped, and those scoring below {MIN_FIT} go straight to Discarded.
           </p>
           <p>
             <span className="text-fg">POST</span>{" "}
@@ -256,7 +301,8 @@ export default async function Page({ searchParams }: { searchParams: PageSearchP
           <p>
             Body: a JSON array of postings, or <code>{"{ \"jobs\": [...] }"}</code>. Each posting needs{" "}
             <code>title</code> and <code>url</code>; <code>company</code>, <code>location</code>,{" "}
-            <code>description</code>, <code>postedAt</code> and <code>id</code> are optional. The field names of the
+            <code>description</code>, <code>postedAt</code>, <code>id</code> and the poster (<code>jobPosterName</code>,{" "}
+            <code>jobPosterTitle</code>, <code>jobPosterProfileUrl</code>) are optional. The field names of the
             common Apify LinkedIn job actors are accepted as they come.
           </p>
         </div>

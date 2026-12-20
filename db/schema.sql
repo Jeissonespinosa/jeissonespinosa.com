@@ -112,7 +112,7 @@ create index if not exists jobs_status_idx on jobs (status, fit desc nulls last)
 -- Contenido de cada hoja de vida (formato JSON Resume, ver src/lib/crm/resume-schema.ts).
 alter table resumes add column if not exists data jsonb;
 
--- Búsquedas de LinkedIn que alimentan Work (ofertas) y Clients (prospectos), y sus ejecuciones en Apify.
+-- Búsquedas de LinkedIn que alimentan Work (ofertas) y sus ejecuciones en Apify.
 create table if not exists searches (
   id         serial primary key,
   kind       text not null check (kind in ('jobs', 'clients')),
@@ -132,31 +132,10 @@ create table if not exists scans (
   created_at timestamptz not null default now()
 );
 
--- Clients: empresas que publican vacantes de automatización o IA (señal de que tienen la necesidad).
-create table if not exists leads (
-  id            serial primary key,
-  dedupe_key    text not null unique,
-  company       text not null,
-  website       text,
-  linkedin_url  text,
-  industry      text,
-  employees     int,
-  about         text,
-  signal        text,
-  signal_url    text,
-  signal_detail text,
-  contact_name  text,
-  contact_title text,
-  contact_url   text,
-  fit           int check (fit between 0 and 100),
-  angle         text,
-  reason        text,
-  status        text not null default 'new' check (status in ('new', 'contacted', 'replied', 'won', 'discarded')),
-  created_at    timestamptz not null default now()
-);
-create index if not exists leads_status_idx on leads (status, fit desc nulls last);
+-- Quien publicó la vacante en LinkedIn, cuando aparece: sirve para escribirle además de postularse.
+alter table jobs add column if not exists contact_name text;
+alter table jobs add column if not exists contact_title text;
+alter table jobs add column if not exists contact_url text;
 
--- Prueba A/B de mensajes: cada prospecto recibe una variante al entrar y un mensaje redactado en ese estilo.
-alter table leads add column if not exists location text;
-alter table leads add column if not exists variant text check (variant in ('a', 'b'));
-alter table leads add column if not exists message text;
+-- La categoría Clients (tabla leads) se retiró en diciembre de 2026; las búsquedas y ejecuciones son solo de Work.
+drop table if exists leads;

@@ -48,8 +48,11 @@ export type Job = {
   fit: number | null;
   reason: string | null;
   status: JobStatus;
+  contact_name: string | null;
+  contact_title: string | null;
+  contact_url: string | null;
+  resume_id: number | null;
   resume: string | null;
-  resume_url: string | null;
   created_at: string;
 };
 
@@ -62,7 +65,25 @@ export type NewJob = {
   location?: string | null;
   description?: string | null;
   postedOn?: string | null;
+  /** Persona que publicó la vacante, cuando LinkedIn la muestra. */
+  contactName?: string | null;
+  contactTitle?: string | null;
+  contactUrl?: string | null;
 };
+
+/* ───────────── Country ───────────── */
+
+/**
+ * País de la vacante a partir de la ubicación, que LinkedIn escribe de muchas formas:
+ * "Bogota, D.C., Capital District, Colombia", "New York, NY", "San Francisco Bay Area", "Latin America".
+ */
+export function countryOf(location: string | null): string {
+  const text = (location ?? "").trim();
+  if (!text) return "Unknown";
+  if (/united states|\busa\b|bay area|metropolitan area|, [A-Z]{2}$/i.test(text)) return "United States";
+  const last = text.split(",").pop()?.trim() ?? "";
+  return last.replace(/\s*\((remote|hybrid|on-site)\)$/i, "") || "Unknown";
+}
 
 /* ───────────── Resumes ───────────── */
 
@@ -162,17 +183,17 @@ async function writeCoverLetter(role: string, resume: ResumeData): Promise<strin
 }
 
 /**
- * Crea una hoja de vida ajustada a una oferta (de Work) o a la vacante de un prospecto (de Clients).
+ * Crea la hoja de vida ajustada a una oferta y la deja enlazada a ella.
  * Claude solo reescribe titular, resumen, habilidades y logros; empresas, fechas y estudios no cambian.
  * Devuelve el id de la versión, nueva o ya existente.
  */
-export async function tailorResume(source: "job" | "lead", id: number): Promise<number> {
+export async function tailorResume(id: number): Promise<number> {
   const sql = db();
-  const rows = (
-    source === "job"
-      ? await sql`select company, title, description from jobs where id = ${id}`
-      : await sql`select company, signal as title, signal_detail as description from leads where id = ${id}`
-  ) as { company: string | null; title: string | null; description: string | null }[];
+  const rows = (await sql`select company, title, description from jobs where id = ${id}`) as {
+    company: string | null;
+    title: string | null;
+    description: string | null;
+  }[];
   const posting = rows[0];
   if (!posting) throw new UserError("That posting no longer exists.");
   if (!posting.description) throw new UserError("This posting has no description to tailor the resume to.");
@@ -191,6 +212,7 @@ export async function tailorResume(source: "job" | "lead", id: number): Promise<
       const withLetter = { ...saved.data, coverLetter: await writeCoverLetter(role, saved.data) };
       await sql`update resumes set data = ${JSON.stringify(withLetter)}::jsonb where id = ${existing[0].id}`;
     }
+    await sql`update jobs set resume_id = ${existing[0].id} where id = ${id}`;
     return existing[0].id;
   }
 
@@ -228,6 +250,7 @@ export async function tailorResume(source: "job" | "lead", id: number): Promise<
     on conflict (name) do update set archived = false, data = excluded.data
     returning id
   `) as { id: number }[];
+  await sql`update jobs set resume_id = ${created[0].id} where id = ${id}`;
   return created[0].id;
 }
 
@@ -243,8 +266,9 @@ export async function listJobs(filter: { status?: JobStatus; segment?: Segment }
   return (await db()`
     select j.id, j.source, j.url, j.title, j.company, j.location, j.posted_on::text as posted_on,
            j.segment, j.fit, j.reason, j.status, j.created_at::text as created_at,
-           r.name as resume, r.url as resume_url
-    from jobs j left join resumes r on r.id = j.resume_id
+           j.contact_name, j.contact_title, j.contact_url,
+           r.id as resume_id, r.name as resume
+    from jobs j left join resumes r on r.id = j.resume_id and not r.archived
     where (${status}::text is null or j.status = ${status})
       and (${segment}::text is null or j.segment = ${segment})
     order by j.fit desc nulls last, j.created_at desc
@@ -283,10 +307,14 @@ export async function addJobs(jobs: NewJob[]): Promise<number> {
     const url = job.url?.trim();
     if (!title || !url || !/^https?:\/\//i.test(url)) continue;
     const postedOn = job.postedOn && /^\d{4}-\d{2}-\d{2}/.test(job.postedOn) ? job.postedOn.slice(0, 10) : null;
+    const contactUrl = job.contactUrl?.trim().split(/[?#]/)[0];
     const rows = await sql`
-      insert into jobs (source, dedupe_key, url, title, company, location, description, posted_on)
+      insert into jobs (source, dedupe_key, url, title, company, location, description, posted_on,
+                        contact_name, contact_title, contact_url)
       values (${job.source ?? "linkedin"}, ${dedupeKey(job)}, ${url}, ${title}, ${job.company?.trim() || null},
-              ${job.location?.trim() || null}, ${job.description?.trim() || null}, ${postedOn})
+              ${job.location?.trim() || null}, ${job.description?.trim() || null}, ${postedOn},
+              ${job.contactName?.trim() || null}, ${job.contactTitle?.trim() || null},
+              ${contactUrl && /^https?:\/\//i.test(contactUrl) ? contactUrl : null})
       on conflict (dedupe_key) do nothing returning id
     `;
     added += rows.length;
@@ -312,7 +340,7 @@ const CANDIDATE = `The candidate is Jeisson Espinosa, based in Colombia, looking
 function systemPrompt(resumes: Resume[]): string {
   const list = resumes.length
     ? resumes.map((r) => `- "${r.name}": ${r.focus}`).join("\n")
-    : "(no resumes have been uploaded yet; return an empty string for resume)";
+    : "(none: a resume is written for each posting afterwards; return an empty string for resume)";
   return `You triage job postings for one candidate so he can decide quickly which ones to apply to and which resume to send.
 
 ${CANDIDATE}
@@ -320,7 +348,7 @@ ${CANDIDATE}
 For each posting return:
 - segment: the kind of role. forward_deployed = Forward Deployed / field / founding engineer roles that sit with customers. ai_automation = AI agent, automation, n8n or LLM application roles. full_stack = general web or software development. solutions = solutions engineer, technical consultant, implementation or pre-sales. other = anything else.
 - fit: 0-100. Score honestly: he will use this to skip postings, so an inflated score wastes his time. Lower the score for hard requirements he does not meet (a required degree, years of experience in a stack he has not used, on-site work outside Colombia), and say which one in the reason.
-- resume: the name of the resume below that best matches this posting, copied exactly.
+- resume: the name of the resume below that best matches this posting, copied exactly, or an empty string when the list is empty.
 - reason: one or two plain sentences.
 
 When a posting has no description, judge from the title, company and location, and keep the fit score conservative.
@@ -332,11 +360,14 @@ ${list}`;
 /** Postings scoring below this are moved to Discarded on analysis, so the list keeps the valuable ones. */
 export const MIN_FIT = 40;
 
+/** Postings analyzed at the same time, so a full scan fits inside one function invocation. */
+const ANALYSIS_CONCURRENCY = 8;
+
 /**
  * Classifies the postings that have no segment yet. Returns how many were analyzed.
- * Kept small per run so it fits comfortably inside one function invocation.
+ * `until` (a timestamp) stops it from starting new batches, so the caller stays inside its time limit.
  */
-export async function analyzePendingJobs(limit = 15): Promise<number> {
+export async function analyzePendingJobs(limit = 40, until = Number.POSITIVE_INFINITY): Promise<number> {
   const sql = db();
   const pending = (await sql`
     select id, title, company, location, description from jobs
@@ -345,12 +376,12 @@ export async function analyzePendingJobs(limit = 15): Promise<number> {
   `) as { id: number; title: string; company: string | null; location: string | null; description: string | null }[];
   if (pending.length === 0) return 0;
 
-  const resumes = await listResumes();
+  // Las hojas ajustadas a una vacante no se ofrecen para otras: solo las versiones generales.
+  const resumes = (await listResumes()).filter((resume) => !resume.focus.startsWith("Tailored to "));
   const client = new Anthropic();
   const system = systemPrompt(resumes);
-  let analyzed = 0;
 
-  for (const job of pending) {
+  const analyze = async (job: (typeof pending)[number]): Promise<boolean> => {
     const posting = [
       `Title: ${job.title}`,
       `Company: ${job.company ?? "unknown"}`,
@@ -370,24 +401,35 @@ export async function analyzePendingJobs(limit = 15): Promise<number> {
     const result = response.parsed_output;
     if (response.stop_reason === "refusal" || !result) {
       console.error("[work] could not analyze job", job.id, response.stop_reason);
-      continue;
+      return false;
     }
     const resume = resumes.find((r) => r.name.toLowerCase() === result.resume.trim().toLowerCase());
     const fit = Math.max(0, Math.min(100, Math.round(result.fit)));
     await sql`
-      update jobs set segment = ${result.segment}, fit = ${fit}, resume_id = ${resume?.id ?? null}, reason = ${result.reason},
+      update jobs set segment = ${result.segment}, fit = ${fit}, resume_id = coalesce(${resume?.id ?? null}, resume_id),
+        reason = ${result.reason},
         status = case when status = 'new' and ${fit}::int < ${MIN_FIT}::int then 'discarded' else status end
       where id = ${job.id}
     `;
-    analyzed += 1;
+    return true;
+  };
+
+  let analyzed = 0;
+  for (let start = 0; start < pending.length && Date.now() < until; start += ANALYSIS_CONCURRENCY) {
+    const results = await Promise.allSettled(pending.slice(start, start + ANALYSIS_CONCURRENCY).map(analyze));
+    for (const result of results) {
+      if (result.status === "fulfilled") analyzed += result.value ? 1 : 0;
+      // Una oferta que falla (límite de la API, respuesta cortada) queda pendiente para el siguiente intento.
+      else console.error("[work] analysis failed", result.reason);
+    }
   }
   return analyzed;
 }
 
-/** Clears the analysis so postings are matched again (e.g. after adding or changing resumes). */
+/** Clears the scores so open postings are analyzed again. The resume written for a posting stays linked. */
 export async function resetAnalysis(): Promise<void> {
   await db()`
-    update jobs set segment = null, fit = null, resume_id = null, reason = null
+    update jobs set segment = null, fit = null, reason = null
     where status in ('new', 'saved')
   `;
 }

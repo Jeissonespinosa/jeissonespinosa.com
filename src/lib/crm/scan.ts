@@ -1,11 +1,11 @@
 import "server-only";
 import { datasetItems, startJobsRun, waitForRun } from "./apify";
-import { addLeads, analyzePendingLeads, type NewLead } from "./clients";
 import { UserError } from "./data";
 import { db } from "./db";
 import { addJobs, analyzePendingJobs, type NewJob } from "./work";
 
-export const SCAN_KINDS = ["jobs", "clients"] as const;
+// Hoy solo hay búsquedas de ofertas de trabajo; `kind` se conserva en las tablas por si se suman otras.
+export const SCAN_KINDS = ["jobs"] as const;
 export type ScanKind = (typeof SCAN_KINDS)[number];
 
 export type Search = { id: number; label: string; url: string };
@@ -20,13 +20,17 @@ export type Scan = {
 };
 
 /** Ventanas de fecha del filtro f_TPR de LinkedIn, en segundos. */
-export const POSTED = { day: "r86400", week: "r604800", month: "r2592000" } as const;
+export const POSTED = { day: "r86400", week: "r604800" } as const;
 export type Posted = keyof typeof POSTED;
 
 /** Cuántas publicaciones se leen por búsqueda en cada ejecución. */
-const LIMIT_PER_SEARCH = 40;
+const LIMIT_PER_SEARCH = 25;
+/** Las ofertas publicadas hace más días que esto no se guardan, venga la búsqueda como venga. */
+export const MAX_AGE_DAYS = 7;
 /** Cuánto espera una acción a que Apify termine antes de dejar la ejecución en curso. */
 const WAIT_SECONDS = 180;
+/** Tiempo total que una acción puede usar entre esperar a Apify y analizar, con margen bajo los 300 s. */
+const ACTION_BUDGET_MS = 250_000;
 
 /* ───────────── Searches ───────────── */
 
@@ -36,7 +40,7 @@ export async function listSearches(kind: ScanKind): Promise<Search[]> {
 
 export async function createSearch(
   kind: ScanKind,
-  input: { keywords: string; location: string; posted: Posted; url: string },
+  input: { keywords: string; location: string; posted: Posted; remote?: boolean; url: string },
 ): Promise<void> {
   let url = input.url;
   let label = input.keywords;
@@ -52,35 +56,16 @@ export async function createSearch(
       query.set("location", input.location);
       label = `${label} · ${input.location}`;
     }
+    if (input.remote) {
+      query.set("f_WT", "2"); // filtro de LinkedIn: solo remoto
+      label = `${label} · Remote`;
+    }
     url = `https://www.linkedin.com/jobs/search/?${query}`;
   }
   // La misma búsqueda guardada dos veces solo gasta lecturas de Apify sin traer nada nuevo.
   const existing = await db()`select 1 from searches where kind = ${kind} and url = ${url} limit 1`;
   if (existing.length > 0) throw new UserError(`"${label}" is already in your saved searches.`);
   await db()`insert into searches (kind, label, url) values (${kind}, ${label}, ${url})`;
-}
-
-/** Búsquedas de partida para Clients: vacantes que delatan la necesidad en los mercados objetivo. */
-const SUGGESTED_CLIENT_SEARCHES: { keywords: string; location: string; posted: Posted }[] = [
-  ...["Panama", "Ecuador", "El Salvador"].flatMap((location) =>
-    ["automatización de procesos", "inteligencia artificial", "operaciones"].map((keywords) => ({
-      keywords,
-      location,
-      posted: "month" as const,
-    })),
-  ),
-  { keywords: "AI automation", location: "United States", posted: "week" },
-  { keywords: "bilingual operations", location: "United States", posted: "week" },
-];
-
-/** Guarda las búsquedas sugeridas que aún no existan. */
-export async function addSuggestedSearches(): Promise<void> {
-  const existing = new Set((await listSearches("clients")).map((search) => search.label));
-  for (const search of SUGGESTED_CLIENT_SEARCHES) {
-    if (!existing.has(`${search.keywords} · ${search.location}`)) {
-      await createSearch("clients", { ...search, url: "" });
-    }
-  }
 }
 
 export async function deleteSearch(id: number): Promise<void> {
@@ -119,36 +104,26 @@ function toJob(item: Item): NewJob | null {
     location: str(item, "location"),
     description: str(item, "descriptionText"),
     postedOn: str(item, "postedAt"),
-  };
-}
-
-function toLead(item: Item): NewLead | null {
-  const company = str(item, "companyName");
-  if (!company) return null;
-  const employees = Number(item.companyEmployeesCount);
-  return {
-    company,
-    location: str(item, "location"),
-    website: str(item, "companyWebsite"),
-    linkedinUrl: str(item, "companyLinkedinUrl"),
-    industry: str(item, "industries"),
-    employees: Number.isFinite(employees) && employees > 0 ? Math.round(employees) : null,
-    about: str(item, "companyDescription"),
-    signal: str(item, "title"),
-    signalUrl: str(item, "link"),
-    signalDetail: str(item, "descriptionText"),
     contactName: str(item, "jobPosterName"),
     contactTitle: str(item, "jobPosterTitle"),
     contactUrl: str(item, "jobPosterProfileUrl"),
   };
 }
 
+/** Publicada dentro de la ventana permitida. Sin fecha se acepta: la búsqueda ya filtra por fecha. */
+export function isRecent(postedOn: string | null | undefined): boolean {
+  if (!postedOn || !/^\d{4}-\d{2}-\d{2}/.test(postedOn)) return true;
+  const age = Date.now() - new Date(`${postedOn.slice(0, 10)}T00:00:00Z`).getTime();
+  return age <= (MAX_AGE_DAYS + 1) * 86_400_000; // un día de margen por zonas horarias
+}
+
 /**
  * Revisa una ejecución esperando hasta `seconds`. Si terminó, guarda lo nuevo y
  * analiza una primera tanda; si no, queda en curso para revisarla después.
  */
-async function collect(kind: ScanKind, scan: Scan, seconds: number): Promise<void> {
+async function collect(scan: Scan, seconds: number): Promise<void> {
   const sql = db();
+  const started = Date.now();
   let run = await waitForRun(scan.run_id, 0);
   for (let waited = 0; run.status === "READY" || run.status === "RUNNING"; waited += 45) {
     if (waited >= seconds) return;
@@ -160,29 +135,28 @@ async function collect(kind: ScanKind, scan: Scan, seconds: number): Promise<voi
   }
 
   const items = await datasetItems(scan.dataset_id);
-  const added =
-    kind === "jobs"
-      ? await addJobs(items.map(toJob).filter((job): job is NewJob => job !== null))
-      : await addLeads(items.map(toLead).filter((lead): lead is NewLead => lead !== null));
+  const jobs = items.map(toJob).filter((job): job is NewJob => job !== null && isRecent(job.postedOn));
+  const added = await addJobs(jobs);
   await sql`update scans set status = 'done', found = ${items.length}, added = ${added} where id = ${scan.id}`;
 
-  if (added > 0) await (kind === "jobs" ? analyzePendingJobs(8) : analyzePendingLeads(16));
+  // Se analiza lo que quepa en el tiempo de la función (300 s); el resto queda en "Analyze pending".
+  if (added > 0) await analyzePendingJobs(120, started + ACTION_BUDGET_MS);
 }
 
 /** Lanza una ejecución con todas las búsquedas guardadas, o retoma la que esté en curso. */
 export async function runScan(kind: ScanKind): Promise<void> {
   const current = await latestScan(kind);
-  if (current?.status === "running") return collect(kind, current, WAIT_SECONDS);
+  if (current?.status === "running") return collect(current, WAIT_SECONDS);
 
   const searches = await listSearches(kind);
   if (searches.length === 0) throw new UserError("Add at least one search before scanning.");
 
   const run = await startJobsRun(
     searches.map((search) => search.url),
-    // Los datos de la empresa solo hacen falta para calificar prospectos.
-    { limit: LIMIT_PER_SEARCH, companies: kind === "clients" },
+    // Con los datos de la empresa el actor también trae a quien publicó la vacante, cuando LinkedIn lo muestra.
+    { limit: LIMIT_PER_SEARCH, companies: true },
   );
   await db()`insert into scans (kind, run_id, dataset_id) values (${kind}, ${run.id}, ${run.defaultDatasetId})`;
   const scan = await latestScan(kind);
-  if (scan) await collect(kind, scan, WAIT_SECONDS);
+  if (scan) await collect(scan, WAIT_SECONDS);
 }

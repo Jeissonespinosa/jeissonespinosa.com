@@ -3,7 +3,7 @@
 Un solo proyecto de **Next.js 16 + React 19 + Tailwind v4** con dos partes:
 
 1. **Sitio público**: portfolio de una página y blog, en inglés (por defecto) y español.
-2. **Panel privado** en `/crm`: finanzas, ofertas de trabajo, hojas de vida y prospectos.
+2. **Panel privado** en `/crm`: finanzas, ofertas de trabajo y hojas de vida.
 
 En producción: <https://www.jeissonespinosa.com> (Vercel, proyecto `jeissonespinosa-com`).
 
@@ -98,10 +98,17 @@ Acceso con usuario y contraseña. La interfaz está en inglés. Categorías:
 |---|---|
 | **Finance** | Cuentas, movimientos, deudas, meta de ahorro y cuentas de cobro (PDF y envío por correo). Un asistente de WhatsApp registra movimientos a partir de mensajes, fotos de recibos y notas de voz. |
 | **Work** | Ofertas de trabajo leídas de LinkedIn (Apify), calificadas con Claude. Hojas de vida ajustadas a cada vacante, con carta de presentación y PDF. |
-| **Clients** | Prospectos: empresas que publican vacantes de automatización o IA. Calificación, mensaje sugerido y prueba A/B de mensajes. |
 | **Nutrition**, **Personal brand** | Reservadas; aún sin herramientas. |
 
-Las búsquedas de **Work** y de **Clients** se guardan por separado, cada una en su página. Una búsqueda guardada en Clients trae prospectos, no ofertas: para recibir ofertas de trabajo hay que guardarla en `Work → Jobs`.
+### Work: cómo llegan las ofertas
+
+1. En `Work → Jobs` se guardan búsquedas de LinkedIn (palabras clave, ubicación, solo remoto).
+2. **Scan now** las lee con Apify (hasta 25 ofertas por búsqueda). Solo se guardan las publicadas en los últimos 7 días que no estén ya en la lista.
+3. Cada oferta guarda su ubicación (de ahí sale el filtro por país) y, cuando LinkedIn lo muestra, quién la publicó.
+4. Claude le pone segmento y puntaje de 0 a 100; por debajo de 40 pasa a Discarded. Si quedan ofertas sin puntaje, el botón **Analyze pending** sigue con ellas.
+5. **Write CV** crea la hoja de vida ajustada a esa oferta y su carta de presentación; queda enlazada a la oferta como **Open CV**, lista para descargar en PDF.
+
+Los tokens de Apify y Anthropic son secretos en Vercel y no se descargan a local: el scan y la escritura de hojas de vida solo funcionan en producción.
 
 ### Variables de entorno
 

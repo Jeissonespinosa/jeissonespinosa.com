@@ -89,7 +89,7 @@ export default function ResumeEditor({
                 <p className="text-muted text-sm whitespace-pre-line">
                   {field.value ||
                     (field.name === "Cover letter"
-                      ? "Not written yet. Press CV again on the posting to add it."
+                      ? "Not written yet."
                       : "Empty.")}
                 </p>
               </div>
