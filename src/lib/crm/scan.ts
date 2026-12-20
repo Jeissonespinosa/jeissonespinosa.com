@@ -54,6 +54,9 @@ export async function createSearch(
     }
     url = `https://www.linkedin.com/jobs/search/?${query}`;
   }
+  // La misma búsqueda guardada dos veces solo gasta lecturas de Apify sin traer nada nuevo.
+  const existing = await db()`select 1 from searches where kind = ${kind} and url = ${url} limit 1`;
+  if (existing.length > 0) throw new UserError(`"${label}" is already in your saved searches.`);
   await db()`insert into searches (kind, label, url) values (${kind}, ${label}, ${url})`;
 }
 

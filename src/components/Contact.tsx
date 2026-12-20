@@ -37,6 +37,11 @@ export default function Contact({ site }: { site: Site }) {
           <span className="text-fg">{site.name}</span>
         </div>
         <ul className="flex flex-wrap gap-5">
+          <li>
+            <a href={`/${site.locale}/blog`} className="link-underline text-fg">
+              {site.blog.label}
+            </a>
+          </li>
           {site.socials.map((s) => (
             <li key={s.label}>
               <a href={s.href} target="_blank" rel="noreferrer" className="link-underline text-fg">

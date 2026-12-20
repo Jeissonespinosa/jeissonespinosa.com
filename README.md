@@ -1,62 +1,148 @@
 # jeissonespinosa.com
 
-Portfolio de una sola página (home) en **español e inglés**, construido con **Next.js 16 + React 19 + Tailwind v4**, animaciones con **GSAP / ScrollTrigger** y scroll suave con **Lenis**. Referencia visual: [nikolaradeski.com](https://nikolaradeski.com/).
+Un solo proyecto de **Next.js 16 + React 19 + Tailwind v4** con dos partes:
+
+1. **Sitio público**: portfolio de una página y blog, en inglés (por defecto) y español.
+2. **Panel privado** en `/crm`: finanzas, ofertas de trabajo, hojas de vida y prospectos.
+
+En producción: <https://www.jeissonespinosa.com> (Vercel, proyecto `jeissonespinosa-com`).
 
 ## Comandos
 
 ```bash
-npm install     # instalar dependencias
-npm run dev     # desarrollo en http://localhost:3000
-npm run build   # build de producción
-npm run lint    # lint
+npm install         # instalar dependencias
+npm run dev         # desarrollo en http://localhost:3000
+npm run build       # build de producción
+npm run lint        # lint
+npm run db:migrate  # aplica db/schema.sql a la base de datos de .env.local
+npm run crm:hash -- "contraseña"   # genera CRM_PASSWORD_HASH
 ```
 
-## Idiomas
+El sitio público corre sin variables de entorno. El panel `/crm` sí las necesita (ver más abajo).
 
-- `/es` → español, `/en` → inglés.
-- `/` redirige al idioma del navegador (español por defecto). La lógica está en `src/proxy.ts`.
-- El botón **EN / ES** de la navegación cambia de idioma.
+## Sitio público
 
-## Editar el contenido
+### Idiomas
 
-Todo el texto, enlaces, servicios, proyectos, experiencia y testimonios están en **un solo archivo**:
+- `/en` → inglés, `/es` → español.
+- `/` y cualquier ruta sin idioma redirigen a `/en`. La lógica está en `src/proxy.ts`.
+- El botón **EN / ES** cambia de idioma; en un artículo del blog lleva a su traducción.
+
+### Editar el contenido del portfolio
+
+Todo el texto, enlaces, servicios, proyectos y experiencia están en un solo archivo:
 
 ```
 src/content/site.ts
 ```
 
-- `common`: datos que no dependen del idioma (nombre, email, redes, país, zona horaria).
-- `es` y `en`: los textos de cada idioma. Los dos objetos cumplen la misma interfaz `Content`, así que TypeScript avisa si falta algo en uno de ellos.
-- Las capturas de los proyectos están en `public/projects/`. Para cambiar una, reemplaza el archivo y ajusta la ruta `image` en `projectBase`.
+- `common`: datos que no dependen del idioma (nombre, email, redes).
+- `es` y `en`: los textos de cada idioma. Los dos cumplen la interfaz `Content`, así que TypeScript avisa si falta algo en uno.
+- Las capturas de los proyectos están en `public/projects/`.
+
+### Blog
+
+Cada artículo es un archivo Markdown; el nombre del archivo es la URL:
+
+```
+src/content/blog/en/<slug>.md   →  /en/blog/<slug>
+src/content/blog/es/<slug>.md   →  /es/blog/<slug>
+```
+
+Encabezado obligatorio de cada archivo (cada valor en una sola línea):
+
+```
+---
+id: whatsapp-ai-agent          # el mismo en ambos idiomas: une un artículo con su traducción
+title: Título del artículo
+description: Resumen de una o dos frases (se usa como meta descripción)
+date: 2026-12-20
+updated: 2027-01-15            # opcional
+tags: WhatsApp, agentes de IA
+---
+```
+
+Markdown soportado: `##` y `###`, párrafos, listas (`-` y `1.`), tablas, citas (`>`), **negrita**, `código` y [enlaces](https://example.com). No hay imágenes ni listas anidadas.
+
+Si el artículo termina con una sección `## FAQ` (o `## Preguntas frecuentes`) con preguntas en `###`, esas preguntas se publican también como datos estructurados para Google.
+
+Para publicar un artículo nuevo basta con agregar el archivo y hacer deploy: el índice, el sitemap y la imagen para redes se generan solos.
+
+### SEO
+
+- `src/app/sitemap.ts` → `/sitemap.xml` con inicio, blog y artículos, y sus versiones por idioma.
+- `src/app/robots.ts` → `/robots.txt`; bloquea `/crm` y `/api/`.
+- Imágenes para redes generadas en `opengraph-image.tsx` (inicio y cada artículo), con el diseño de `src/lib/og.tsx`.
+- Datos estructurados (schema.org): `Person` y `WebSite` en el inicio; `BlogPosting`, `BreadcrumbList` y `FAQPage` en los artículos.
+- `canonical` y `hreflang` en todas las páginas.
+
+Pendiente fuera del código: registrar el sitio en Google Search Console y enviar `https://www.jeissonespinosa.com/sitemap.xml`.
+
+### Animaciones
+
+GSAP / ScrollTrigger y scroll suave con Lenis. Referencia visual: [nikolaradeski.com](https://nikolaradeski.com/).
+
+- Preloader con contador (solo en el inicio; el blog carga directo).
+- Entrada del hero línea por línea, parallax y resplandor que sigue al mouse.
+- Revelado de elementos al entrar en pantalla (`data-reveal`).
+- Letras que se alejan del cursor en el texto corrido (`TextRepel`); se desactiva con `data-no-repel`, como en el blog.
+- Cursor personalizado, botones magnéticos, marquesina y navegación flotante inferior.
+
+Todo respeta `prefers-reduced-motion`.
+
+## Panel privado (`/crm`)
+
+Acceso con usuario y contraseña. La interfaz está en inglés. Categorías:
+
+| Categoría | Qué hace |
+|---|---|
+| **Finance** | Cuentas, movimientos, deudas, meta de ahorro y cuentas de cobro (PDF y envío por correo). Un asistente de WhatsApp registra movimientos a partir de mensajes, fotos de recibos y notas de voz. |
+| **Work** | Ofertas de trabajo leídas de LinkedIn (Apify), calificadas con Claude. Hojas de vida ajustadas a cada vacante, con carta de presentación y PDF. |
+| **Clients** | Prospectos: empresas que publican vacantes de automatización o IA. Calificación, mensaje sugerido y prueba A/B de mensajes. |
+| **Nutrition**, **Personal brand** | Reservadas; aún sin herramientas. |
+
+Las búsquedas de **Work** y de **Clients** se guardan por separado, cada una en su página. Una búsqueda guardada en Clients trae prospectos, no ofertas: para recibir ofertas de trabajo hay que guardarla en `Work → Jobs`.
+
+### Variables de entorno
+
+La lista completa, con comentarios, está en `.env.example`. Los valores reales viven en Vercel. Para traerlos a local:
+
+```bash
+vercel link --project jeissonespinosa-com
+vercel env pull .env.local --environment=production
+```
+
+`.env.local` apunta a la **base de datos de producción**: lo que se cambie desde local cambia los datos reales.
+
+### Base de datos
+
+Neon Postgres. El esquema completo está en `db/schema.sql` y es idempotente: `npm run db:migrate` se puede ejecutar varias veces.
+
+### Entradas externas
+
+- `POST /api/whatsapp/webhook?token=…` — mensajes de WhatsApp (Evolution API) para el asistente de finanzas.
+- `POST /api/work/jobs?token=…` — ofertas de trabajo enviadas por otra automatización (n8n, un script).
 
 ## Estructura
 
 ```
-src/app/[locale]/   layout raíz y página principal (una por idioma)
-src/app/globals.css tokens de color y tipografía, utilidades de animación
-src/components/     secciones: Nav, Hero, Services, About, Work, Experience, Testimonials, Contact
-src/components/ui/  piezas reutilizables: Button (magnético), Clock, Magnetic, ScrollWords, SectionHeader
-src/lib/            gsap.ts, lenis.ts, loaded.ts (preloader → animaciones), i18n.ts
-src/proxy.ts        redirección de "/" al idioma del navegador
-public/fonts/       General Sans y Clash Display (Fontshare) servidas localmente
-public/projects/    capturas de los proyectos
+src/app/[locale]/        sitio público: inicio, blog e imágenes para redes
+src/app/crm/             panel privado (layout propio, sin animaciones)
+src/app/api/             webhooks de WhatsApp y de ofertas
+src/app/sitemap.ts       sitemap.xml
+src/app/robots.ts        robots.txt
+src/components/          secciones del portfolio; blog/ y crm/ para lo demás
+src/content/site.ts      contenido del portfolio
+src/content/blog/        artículos en Markdown, por idioma
+src/lib/                 gsap, lenis, i18n, blog.ts, og.tsx
+src/lib/crm/             lógica del panel: datos, agente, Apify, hojas de vida
+src/proxy.ts             redirección de idioma y protección de /crm
+db/schema.sql            esquema de la base de datos
+scripts/                 migración y hash de contraseña
+public/fonts/            General Sans y Clash Display (Fontshare)
+public/projects/         capturas de los proyectos
 ```
 
-## Animaciones incluidas
+## Deploy
 
-- Preloader con contador y revelado del nombre.
-- Entrada del hero línea por línea, parallax del título y resplandor que sigue al mouse.
-- Scroll suave (Lenis) sincronizado con ScrollTrigger.
-- Revelado de elementos al entrar en pantalla (`data-reveal`).
-- Texto que se ilumina palabra por palabra en "Sobre mí".
-- Marquees infinitos (estadísticas y testimonios), pausan al pasar el mouse.
-- Cursor personalizado con etiqueta "Ver" sobre los proyectos.
-- Botones magnéticos con texto deslizante.
-- Parallax en las tarjetas de proyectos.
-- Navegación que se oculta al bajar y aparece al subir; menú móvil a pantalla completa.
-
-Todo respeta `prefers-reduced-motion`.
-
-## Deploy en Vercel
-
-Vercel detecta Next.js automáticamente; no hay variables de entorno. Cuando el dominio esté listo, agrégalo en **Settings → Domains** del proyecto y confirma que `url` en `src/content/site.ts` coincide.
+Cada push a `main` despliega en Vercel. Antes de hacer push: `npm run lint` y `npm run build`.

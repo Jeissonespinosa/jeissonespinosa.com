@@ -8,7 +8,6 @@ import { getSite } from "@/content/site";
 import { isLocale, locales } from "@/lib/i18n";
 import SmoothScroll from "@/components/SmoothScroll";
 import Cursor from "@/components/Cursor";
-import Preloader from "@/components/Preloader";
 import ScrollReveal from "@/components/ScrollReveal";
 import TextRepel from "@/components/TextRepel";
 
@@ -52,7 +51,7 @@ export async function generateMetadata({ params }: { params: Params }): Promise<
     description: site.intro,
     alternates: {
       canonical: `/${locale}`,
-      languages: { es: "/es", en: "/en" },
+      languages: { es: "/es", en: "/en", "x-default": "/en" },
     },
     openGraph: {
       title,
@@ -75,15 +74,12 @@ export default async function RootLayout({
 }) {
   const { locale } = await params;
   if (!isLocale(locale)) notFound();
-  const site = getSite(locale);
-
   return (
     <html
       lang={locale}
       className={`${generalSans.variable} ${clashDisplay.variable} h-full antialiased`}
     >
       <body className="min-h-full flex flex-col">
-        <Preloader site={site} />
         <SmoothScroll />
         <ScrollReveal />
         <Cursor />

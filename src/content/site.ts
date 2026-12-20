@@ -100,6 +100,22 @@ export interface Content {
     copied: string;
     linkedin: string;
   };
+  /** Textos de la interfaz del blog. Los artículos viven en src/content/blog/<idioma>/. */
+  blog: {
+    label: string;
+    title: string[];
+    aside: string;
+    description: string; // meta descripción del índice
+    home: string;
+    all: string;
+    minRead: string;
+    updated: string;
+    readMore: string;
+    more: string;
+    ctaTitle: string;
+    ctaText: string;
+    ctaButton: string;
+  };
 }
 
 /* ------------------------------------------------------------------ */
@@ -162,6 +178,7 @@ const es: Content = {
     { label: "Sobre mí", href: "#sobre-mi" },
     { label: "Proyectos", href: "#proyectos" },
     { label: "Experiencia", href: "#experiencia" },
+    { label: "Blog", href: "/es/blog" },
     { label: "Contacto", href: "#contacto" },
   ],
   ui: {
@@ -429,6 +446,24 @@ const es: Content = {
     copied: "¡Copiado!",
     linkedin: "LinkedIn",
   },
+  blog: {
+    label: "Blog",
+    title: ["Notas de", "campo"],
+    aside:
+      "Respuestas directas sobre agentes de IA, automatización y software a medida, escritas desde proyectos que están en producción.",
+    description:
+      "Guías prácticas sobre agentes de IA, automatización con n8n, WhatsApp y CRMs a medida para negocios, escritas por Jeisson Espinosa.",
+    home: "Inicio",
+    all: "Todos los artículos",
+    minRead: "min de lectura",
+    updated: "Actualizado",
+    readMore: "Leer artículo",
+    more: "Sigue leyendo",
+    ctaTitle: "¿Tienes un proceso que quieres automatizar?",
+    ctaText:
+      "Cuéntame qué hace tu equipo a mano todos los días y te digo, sin compromiso, qué vale la pena automatizar y qué no.",
+    ctaButton: "Escríbeme por WhatsApp",
+  },
 };
 
 /* ------------------------------------------------------------------ */
@@ -444,6 +479,7 @@ const en: Content = {
     { label: "About", href: "#sobre-mi" },
     { label: "Work", href: "#proyectos" },
     { label: "Experience", href: "#experiencia" },
+    { label: "Blog", href: "/en/blog" },
     { label: "Contact", href: "#contacto" },
   ],
   ui: {
@@ -709,6 +745,24 @@ const en: Content = {
     copyEmail: "Copy email",
     copied: "Copied!",
     linkedin: "LinkedIn",
+  },
+  blog: {
+    label: "Blog",
+    title: ["Field", "notes"],
+    aside:
+      "Straight answers about AI agents, automation and custom software, written from projects that are running in production.",
+    description:
+      "Practical guides on AI agents, n8n automation, WhatsApp and custom CRMs for businesses, written by Jeisson Espinosa.",
+    home: "Home",
+    all: "All articles",
+    minRead: "min read",
+    updated: "Updated",
+    readMore: "Read article",
+    more: "Keep reading",
+    ctaTitle: "Have a process you want to automate?",
+    ctaText:
+      "Tell me what your team does by hand every day and I will tell you, no strings attached, what is worth automating and what is not.",
+    ctaButton: "Message me on WhatsApp",
   },
 };
 

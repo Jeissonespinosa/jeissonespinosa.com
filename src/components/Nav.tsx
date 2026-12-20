@@ -7,6 +7,10 @@ import { getLenis, scrollToTarget } from "@/lib/lenis";
 import { onLoaded } from "@/lib/loaded";
 import Magnetic from "./ui/Magnetic";
 
+const pillLink =
+  "rounded-full px-4 py-2 text-sm font-medium tracking-wide text-fg/80 transition-colors duration-300 hover:bg-fg/10 hover:text-fg";
+const menuLink = "menu-link line-mask display text-left text-[clamp(2.5rem,12vw,5rem)]";
+
 /**
  * Navegación en dos piezas:
  * - Fila superior mínima: logo y cambio de idioma.
@@ -133,13 +137,16 @@ export default function Nav({ site }: { site: Site }) {
           <ul className="hidden items-center md:flex">
             {links.map((item) => (
               <li key={item.href}>
-                <button
-                  type="button"
-                  onClick={() => go(item.href)}
-                  className="rounded-full px-4 py-2 text-sm font-medium tracking-wide text-fg/80 transition-colors duration-300 hover:bg-fg/10 hover:text-fg"
-                >
-                  {item.label}
-                </button>
+                {item.href.startsWith("#") ? (
+                  <button type="button" onClick={() => go(item.href)} className={pillLink}>
+                    {item.label}
+                  </button>
+                ) : (
+                  // Página aparte (blog): enlace real, con recarga completa como el cambio de idioma.
+                  <a href={item.href} className={`block ${pillLink}`}>
+                    {item.label}
+                  </a>
+                )}
               </li>
             ))}
           </ul>
@@ -180,16 +187,21 @@ export default function Nav({ site }: { site: Site }) {
         <ul className="flex flex-col gap-2">
           {site.nav.map((item, i) => (
             <li key={item.href}>
-              <button
-                type="button"
-                onClick={() => go(item.href)}
-                className="menu-link line-mask display text-left text-[clamp(2.5rem,12vw,5rem)]"
-              >
-                <span>
-                  <span className="mr-4 align-top font-sans text-xs text-muted">0{i + 1}</span>
-                  {item.label}
-                </span>
-              </button>
+              {item.href.startsWith("#") ? (
+                <button type="button" onClick={() => go(item.href)} className={menuLink}>
+                  <span>
+                    <span className="mr-4 align-top font-sans text-xs text-muted">0{i + 1}</span>
+                    {item.label}
+                  </span>
+                </button>
+              ) : (
+                <a href={item.href} className={menuLink}>
+                  <span>
+                    <span className="mr-4 align-top font-sans text-xs text-muted">0{i + 1}</span>
+                    {item.label}
+                  </span>
+                </a>
+              )}
             </li>
           ))}
         </ul>
